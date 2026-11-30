@@ -2,9 +2,9 @@
 description: 'Run work in separate Orca worker agents and get their results back. Use when the user invokes /orchestration, asks for Orca workers or supervision (monitor, task DAGs, ask/reply, decision gates), or asks to split, parallelize or fan out code changes across agents, worktrees or branches; use Orca workers for those. Also use when the work needs a different agent (such as Codex from Claude) or its own Orca workspace: "Have Codex (or Claude) review this and report back" means an Orca worker of that agent. Also use when you are a dispatched worker (a prompt with Task and Dispatch IDs: ask, worker_done). Unless the user asks for Orca workers or a named agent, searches, reads and research in your workspace stay with your own subagents, even in parallel. Use `orca-cli` to hand work off with nothing expected back ("hand off", "handover", "give this to another agent", "another worktree"), and for terminal control, shell commands, worktree management, and reading or waiting on terminals.'
 metadata:
     github-path: skills/orchestration
-    github-ref: refs/tags/v1.4.278
+    github-ref: refs/tags/v1.4.284
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: 57a35ceb77c17020417f2944195217fda9dd6676
+    github-tree-sha: b0a81132a0324d4a2d5e8916aedf35ee450a96ae
 name: orchestration
 ---
 # Orca Orchestration
@@ -57,7 +57,7 @@ seconds and retry the command. Before retrying a command that changes something,
 it already took effect, and reuse any request ID the error names. `ORCA open` can bring Orca's
 window to the front over the user's work, so never run it to retry a failed command. Run it only
 when the user asks, or when Orca is really not running: `ORCA status --json` reports
-`result.app.running: false`, or every command, `ORCA status` included, still cannot connect
+`result.app.running: false` and no `result.app.restarting`, or every command, `ORCA status` included, still cannot connect
 after about 30 seconds of retries. If a command fails with `runtime_access_denied`, your
 sandbox blocked the connection: re-run it with escalated permissions, and do not run
 `ORCA open` or restart Orca. If `skills get` is unknown,

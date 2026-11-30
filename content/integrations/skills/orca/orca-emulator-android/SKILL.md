@@ -3,9 +3,9 @@ description: 'Android device and emulator control from inside Orca over adb, wit
 license: Apache-2.0
 metadata:
     github-path: skills/orca-emulator-android
-    github-ref: refs/tags/v1.4.280
+    github-ref: refs/tags/v1.4.284
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: 227174557695e2115fa7c007f9df19bede0d2bf0
+    github-tree-sha: a73db9e29d7d6d7d2e486aa625d4950fcb392c06
 name: orca-emulator-android
 ---
 # Orca Emulator (Android)
@@ -51,7 +51,7 @@ few seconds and retry the command. Before retrying a command that changes someth
 whether it already took effect, and reuse any request ID the error names. `ORCA open` can
 bring Orca's window to the front over the user's work, so never run it to retry a failed
 command. Run it only when the user asks, or when Orca is really not running:
-`ORCA status --json` reports `result.app.running: false`, or every command, `ORCA status`
+`ORCA status --json` reports `result.app.running: false` and no `result.app.restarting`, or every command, `ORCA status`
 included, still cannot connect after about 30 seconds of retries. If a command fails with
 `runtime_access_denied`, your sandbox blocked the connection: re-run it with escalated
 permissions, and do not run `ORCA open` or restart Orca. If `skills get` is unknown, explain
