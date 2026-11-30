@@ -135,7 +135,8 @@ with lib; let
   effectiveCommands =
     cfg.commands
     // optionalAttrs cfg.integrations.mempalace.enable mempalaceIntegration.commands
-    // optionalAttrs cfg.integrations.coderabbit.enable coderabbitIntegration.commands;
+    // optionalAttrs cfg.integrations.coderabbit.enable coderabbitIntegration.commands
+    // optionalAttrs cfg.integrations.open-code-review.enable openCodeReviewIntegration.commands;
   effectiveAgents = cfg.agents // optionalAttrs cfg.integrations.coderabbit.enable coderabbitIntegration.agents;
   # Hook lists for the same event come from several integrations, so they are
   # concatenated per event rather than overwritten.
