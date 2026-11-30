@@ -7,10 +7,10 @@ license: Apache-2.0
 metadata:
     author: alibaba
     github-path: skills/open-code-review
-    github-pinned: v1.14.4
-    github-ref: refs/tags/v1.14.4
+    github-pinned: v1.14.5
+    github-ref: refs/tags/v1.14.5
     github-repo: https://github.com/alibaba/open-code-review
-    github-tree-sha: e62149fb469623168ef7a65c1cc97376a07b8e0b
+    github-tree-sha: 9ffe15b469f68d670f7a5f6a03ab2342d333656a
     homepage: https://github.com/alibaba/open-code-review
     version: 1.0.0
 name: open-code-review
@@ -26,6 +26,8 @@ Analyze the review target (commits, branch, or changes) to extract concise busin
 ### Step 2: Run Code Review
 
 **GitHub PR mode:** A bare positive number (e.g. `42`) selects a PR in the GitHub CLI's default repository for this checkout, which can be upstream of a fork. The `pr` prefix is optional. For a PR number or GitHub PR URL, run `python3 "$SKILL_DIR/scripts/review_pr.py" <id-or-url>` once, resolving `SKILL_DIR` from this installed skill. Forward an explicit `--repo OWNER/REPO` or `--background`. Read the printed `run.json` and its result file; report the resolved PR URL, reviewed revisions, freshness, and artifact path with Step 3. On failure report the failed step, not a fallback branch review. Only PR mode needs Python 3 and authenticated `gh`.
+
+The GitHub PR helper requires `OCR_HOME` to be unset or empty. For custom or mounted storage, run the native `ocr review` command directly.
 
 PR mode uses built-in and user review rules, not rules from the PR. It stops if MCP servers are configured or the PR changes Git filtering metadata; do not bypass a policy stop.
 
