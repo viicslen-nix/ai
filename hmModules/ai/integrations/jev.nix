@@ -31,6 +31,7 @@ with lib; let
       export BU_CDP_URL="''${BU_CDP_URL:-http://127.0.0.1:${toString bh.headless.port}}"
       # Its own daemon: sharing the MCP backend's would tie jev to whichever started it.
       export BU_NAME="''${BU_NAME:-jev}"
+      export BH_IDLE_TIMEOUT="''${BH_IDLE_TIMEOUT:-${toString bh.headless.idleTimeout}}"
     ''}
     exec ${getExe jev.package} "$@"
   '';

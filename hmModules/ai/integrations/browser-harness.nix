@@ -10,6 +10,8 @@ with lib; let
   bh = cfg.integrations.browser-harness;
   inherit (bh) package headless;
   cdpUrl = "http://127.0.0.1:${toString headless.port}";
+  backendPort = headless.port + 1;
+  backendUrl = "http://127.0.0.1:${toString backendPort}";
 
   # Appended at build time: patchSkill would readFile the built package, which is IFD.
   localNotes = pkgs.writeText "browser-harness-local.md" (''
@@ -18,16 +20,17 @@ with lib; let
 
     ''
     + optionalString headless.enable ''
-      - A shared headless Chromium already runs at `${cdpUrl}` (the
-        `browser-harness-chrome` user service, on its own profile). Use it:
-        the MCP server is attached to it, and from the CLI set
+      - A shared headless Chromium answers at `${cdpUrl}` (its own profile).
+        The first connection starts it, and it stops once every client has
+        disconnected. Use it: the MCP server is attached to it, and from the CLI set
         `BU_CDP_URL=${cdpUrl}`. Do not launch a Chromium of your own.
       - For parallel or isolated work, give each task its own `BU_NAME`
         against that same browser; every named daemon gets its own tab.
     ''
     + ''
       - A named daemon never exits on its own, not when its browser closes and
-        not when your session ends. When the task is done, stop every
+        not when your session ends, and while it lives it keeps the headless
+        browser running. When the task is done, stop every
         `BU_NAME` you started: `BU_NAME=<name> browser-harness --reload`.
         Never stop `default` or `headless` (the MCP server's daemon).
     '');
@@ -49,8 +52,8 @@ with lib; let
       exec "''${browser[@]}" "$@"
     fi
 
-    systemctl --user stop browser-harness-chrome.service
-    trap 'systemctl --user reset-failed browser-harness-chrome.service 2>/dev/null; systemctl --user start browser-harness-chrome.service' EXIT
+    systemctl --user stop browser-harness-cdp.socket browser-harness-cdp.service browser-harness-chrome.service
+    trap 'systemctl --user reset-failed browser-harness-chrome.service 2>/dev/null; systemctl --user start browser-harness-cdp.socket' EXIT
     "''${browser[@]}" --remote-debugging-address=127.0.0.1 --remote-debugging-port=${toString headless.port} "$@"
   '';
 in {
@@ -64,6 +67,7 @@ in {
         env = {
           BU_CDP_URL = cdpUrl;
           BU_NAME = "headless";
+          BH_IDLE_TIMEOUT = toString headless.idleTimeout;
         };
       };
   };
@@ -99,7 +103,13 @@ in {
         port = mkOption {
           type = types.port;
           default = 9333;
-          description = mdDoc "Remote-debugging port of the headless browser, bound to loopback.";
+          description = mdDoc "Loopback port that starts the headless browser on first connection. Chromium itself listens on `port + 1`.";
+        };
+
+        idleTimeout = mkOption {
+          type = types.ints.positive;
+          default = 600;
+          description = mdDoc "Seconds without a request before the MCP server's and jev's daemons disconnect, which lets the browser stop.";
         };
 
         profileLauncher.enable =
@@ -116,22 +126,43 @@ in {
     (mkIf bh.installPackage {home.packages = [package];})
 
     (mkIf headless.enable {
-      systemd.user.services.browser-harness-chrome = {
-        Unit.Description = "Headless Chromium for browser-harness agents";
-        Service = {
-          # %D is XDG_DATA_HOME. A non-default profile also skips Chrome's "Allow remote debugging?" prompt.
-          ExecStart = escapeShellArgs [
-            (getExe headless.browser)
-            "--headless=new"
-            "--remote-debugging-address=127.0.0.1"
-            "--remote-debugging-port=${toString headless.port}"
-            "--user-data-dir=%D/browser-harness/chrome"
-            "--no-first-run"
-            "--no-default-browser-check"
-          ];
-          Restart = "on-failure";
+      systemd.user.sockets.browser-harness-cdp = {
+        Unit.Description = "Starts the headless Chromium for browser-harness agents on demand";
+        Socket.ListenStream = "127.0.0.1:${toString headless.port}";
+        Install.WantedBy = ["sockets.target"];
+      };
+
+      systemd.user.services = {
+        browser-harness-cdp = {
+          Unit = {
+            Description = "Proxy to the headless Chromium for browser-harness agents";
+            Requires = ["browser-harness-chrome.service"];
+            After = ["browser-harness-chrome.service"];
+          };
+          Service.ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=1min 127.0.0.1:${toString backendPort}";
         };
-        Install.WantedBy = ["default.target"];
+
+        browser-harness-chrome = {
+          Unit = {
+            Description = "Headless Chromium for browser-harness agents";
+            StopWhenUnneeded = true;
+          };
+          Service = {
+            # %D is XDG_DATA_HOME. A non-default profile also skips Chrome's "Allow remote debugging?" prompt.
+            ExecStart = escapeShellArgs [
+              (getExe headless.browser)
+              "--headless=new"
+              "--remote-debugging-address=127.0.0.1"
+              "--remote-debugging-port=${toString backendPort}"
+              "--user-data-dir=%D/browser-harness/chrome"
+              "--no-first-run"
+              "--no-default-browser-check"
+            ];
+            # Keep: the proxy forwards the first connection the moment this unit is up.
+            ExecStartPost = "${pkgs.bash}/bin/bash -c 'for _ in {1..150}; do ${getExe pkgs.curl} -sf -o /dev/null ${backendUrl}/json/version && exit 0; sleep 0.2; done; exit 1'";
+            Restart = "on-failure";
+          };
+        };
       };
     })
 

@@ -60,11 +60,30 @@ keeps your real browser. Each sets its own `BU_NAME`. Otherwise they would
 share the `default` daemon, and whichever side started that daemon first would
 decide which browser every side drives.
 
+The browser runs only while something uses it, since it holds about 1 GB.
+`browser-harness-cdp.socket` listens on `port`, and the first connection
+starts `systemd-socket-proxyd`, which pulls in the Chromium unit on
+`port + 1`. Chromium's `/json/version` builds its websocket URL from the
+request's `Host` header, so clients keep talking through the proxy. The
+Chromium unit's `ExecStartPost` waits for the port to listen, because the
+proxy forwards the first connection as soon as that unit is up. Shutdown is
+a chain. A daemon holds its CDP websocket for as long as it lives, so the MCP
+backend and jev set `BH_IDLE_TIMEOUT` (`idleTimeout`) and their daemons exit
+after that long without a request. A minute after the last connection
+closes, the proxy exits, and `StopWhenUnneeded` stops Chromium. The daemons
+do not use `BH_OWNS_BROWSER`, which would make them `Browser.close` the
+browser themselves: systemd keeps it running while another client is still
+connected. A CLI daemon without `BH_IDLE_TIMEOUT` keeps the browser alive
+until someone runs `--reload` on it, which the skill notes ask agents to do.
+Verified with throwaway units: a cold start took 0.5 s, and Chromium stopped
+34 s after a run with a 15 s daemon timeout and a 20 s proxy timeout.
+
 The headless profile starts logged out of everything, so `browser-harness-profile`
 (the "Browser Harness Profile" desktop entry) opens that same profile in a
 window to log in or manage sessions. Chromium locks a profile to one instance,
-so the launcher stops the service, runs the window on the service's own port,
-and restarts the service when the window closes. Agents keep working while it
+so the launcher stops the socket, the proxy and Chromium, runs the window
+directly on the public port, and starts the socket again when the window
+closes. Agents keep working while it
 is open — their daemons reconnect to the same port. A second launch only adds a
 window, guarded by a `flock`: letting it stop and restart the service would
 start a headless Chromium against the locked profile and burn the unit's
