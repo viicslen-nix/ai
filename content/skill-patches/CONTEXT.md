@@ -80,3 +80,13 @@ Gemini agreed on plain Wonder as an advisory member for the same reason: a
 quota-bound, weaker member that can veto stalls the "all satisfied" loop. T3's own Muse provider is disabled; Muse is reached
 through the CLIProxyAPI `proxy-meta/*` models in OpenCode. Contributor variants
 are excluded because they let Meta train on the code.
+
+## leaving-pr-comments.nix
+
+A local delta on `github:t3dotgg/tstack` — `skills/leaving-pr-comments`.
+
+Upstream opens every comment with the attribution note; here the reply comes
+first and the note closes it. Upstream also allows "the user's name or GitHub login", so
+agents alternated between the git author name and the login; the patch fixes
+the form to `<name> (@<login>)` from one `gh api user` call. `patchSkill` drops
+the upstream `agents/openai.yaml`, as with `full-stop.nix`.

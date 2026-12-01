@@ -47,7 +47,6 @@ with lib; let
     // selectFromInput tstack [
       "skills/council"
       "skills/full-stop"
-      "skills/leaving-pr-comments"
       "skills/modernize"
       "skills/takeover"
     ];
@@ -89,6 +88,10 @@ with lib; let
       patchSkill
       "${tstack}/skills/council/SKILL.md"
       (import ../content/skill-patches/council.nix);
+    leaving-pr-comments =
+      patchSkill
+      "${tstack}/skills/leaving-pr-comments/SKILL.md"
+      (import ../content/skill-patches/leaving-pr-comments.nix);
   };
 in {
   options.modules.programs.aiProfile = {
