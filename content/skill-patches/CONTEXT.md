@@ -43,7 +43,8 @@ A local delta on `github:t3dotgg/tstack` — `skills/full-stop`.
 Upstream triggers on the phrase "full stop", even a closing "Full stop." used
 for emphasis. Here "full stop" means stop all work at once, so the patch strips
 every trigger phrase and `skillRenames` installs the skill as
-`merge-ready`. `patchSkill` returns only `SKILL.md`, which drops the
+`merge-ready`. It also absorbed the local `pr-loop` skill (file-pr then
+babysit-pr, no merge), so its description carries that trigger too. `patchSkill` returns only `SKILL.md`, which drops the
 upstream `agents/openai.yaml` (Codex display metadata that still names
 `$full-stop`).
 
