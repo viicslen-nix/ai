@@ -21,8 +21,12 @@ with lib; let
         // optionalAttrs (server ? env) {inherit (server) env;}
       else {
         command = escapeShellArgs ([server.command] ++ (server.args or []));
-        # The service's HOME is its state dir; hand stdio backends the real one back.
-        env = {HOME = config.home.homeDirectory;} // (server.env or {});
+        # The service's HOME is its state dir; hand stdio backends the real one back. The gateway passes them
+        # only HOME, PATH and TMPDIR, so forward the runtime dir too (it expands `${…}` from its own env).
+        env = {
+          HOME = config.home.homeDirectory;
+          XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR}";
+        } // (server.env or {});
       }
     )
     // removeAttrs server ["command" "args" "url" "env"];
