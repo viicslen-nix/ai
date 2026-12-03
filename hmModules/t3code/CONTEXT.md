@@ -167,3 +167,14 @@ in the scratch project keep their old absolute `<home>/scratch/…` paths.
 
 **Ports.** The nightly serves on 3783 by default: a stable desktop app that
 finds 3773 taken already falls back to 3774.
+
+## Exit status 130 on stop
+
+The server handles SIGTERM by shutting its sessions down cleanly and then
+exiting **130** (the SIGINT convention), not 0. systemd counts that as a
+failure, so every rebuild or `systemctl --user restart t3code` left
+`Failed with result 'exit-code'` in the journal and the unit briefly in
+`failed` — seen on every stop from 2026-11-30 to 2026-12-03 on dostov-dev,
+always right after `stoppedSessions: N`. `SuccessExitStatus = 130` makes that
+clean stop count as one. A crash still exits with something else and still
+trips `Restart = always`.

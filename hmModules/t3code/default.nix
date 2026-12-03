@@ -281,6 +281,8 @@ in {
               ]
               ++ optional icfg.serve.tailscaleServe "--tailscale-serve");
             KillMode = "mixed";
+            # t3 exits 130 on SIGTERM; without this every stop/restart marks the unit failed.
+            SuccessExitStatus = 130;
             Restart = "always";
             RestartSec = 5;
           };
