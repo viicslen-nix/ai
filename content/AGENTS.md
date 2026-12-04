@@ -78,6 +78,10 @@ Before starting multi-step work, state in one line what will run in parallel.
 - Standing request for browser work, part of every task in T3 Code: verify each change with a visible UI effect in the browser with T3's `preview_*` tools against the running dev server, and capture before/after screenshots for its PR. Repo test tooling (e.g. Pest `visit()`) runs alongside this check. Call `preview_open` once, then reuse that tab with `preview_navigate` / `preview_snapshot`; a cold dev server's first load is slow, so wait it out. Screenshot at checkpoints, not after every edit.
 - Commits are signed with a key file, without any 1Password prompt, so signing works over SSH too.
 
+## UI Copy
+
+Before writing or editing any text an app's end users read (labels, headings, statuses, toasts, error messages, notifications, emails to users), load the `ui-copy` skill. It applies the project's `.ai/ui-copy.md` overrides.
+
 ## Code Comments
 - Default to no comment. Code shows *how*; comment only to carry *why* — a non-obvious constraint, deliberate deviation, gotcha, or workaround.
 - Never narrate the code ("loop over users", "parse the body"), restate names/types/signatures, or mark block ends.
