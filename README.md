@@ -66,7 +66,7 @@ What `modules.programs.aiProfile` turns on:
 | **Commands** | `ask`, `improve`, `investigate`, `understand`, `verify-findings` |
 | **Agents** | `ask`, `debug`, `documentation`, `pr-review-fixer`, `review`, `security` from `content/agents` |
 | **Context** | `content/AGENTS.md`, the global prompt every harness receives |
-| **MCP servers** | context7, gh_grep, linear, and playwright behind `aiProfile.playwright.enable` — OAuth or no auth at all |
+| **MCP servers** | context7, gh_grep and linear behind `aiProfile.remoteMcps.enable` (on by default), and playwright behind `aiProfile.playwright.enable` — OAuth or no auth at all |
 | **Integrations** | gateway (mcp-gateway), mempalace, coderabbit, open-code-review, openwiki, ponytail |
 | **Claude Code** | marketplaces and plugins (mempalace, worktrunk, document-skills, …; ponytail via its integration) |
 

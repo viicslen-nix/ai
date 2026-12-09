@@ -255,8 +255,9 @@ backends that authenticate with OAuth or not at all. Playwright is a fourth,
 behind `aiProfile.playwright.enable` and off by default: every session's
 `@playwright/mcp` launches its own Chromium, while browser-harness gives agents
 one shared headless browser. Anything needing a secret
-is the consumer's — `google_stitch` stays in the nixos repo with the agenix
-secret that feeds its header.
+is the consumer's. `aiProfile.remoteMcps.enable` drops the three remote
+backends for a consumer whose shared gateway already serves them: the nixos
+repo's presets reach them, signed in once per account, through Bifrost.
 
 The OAuth backends pin `oauth.callback_port`, through
 `integrations.gateway.settings.backends` rather than `mcps`: `mcps` is shared

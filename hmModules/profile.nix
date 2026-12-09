@@ -97,6 +97,9 @@ in {
   options.modules.programs.aiProfile = {
     enable = mkEnableOption (mdDoc "the opinionated AI harness profile — skills, commands, plugins and the credential-free MCP backends") // {default = true;};
     playwright.enable = mkEnableOption (mdDoc "the Playwright MCP backend, which launches its own Chromium per session");
+    remoteMcps.enable =
+      mkEnableOption (mdDoc "the remote context7, gh_grep and linear backends; turn off when a shared gateway serves them")
+      // {default = true;};
   };
 
   config = mkIf cfg.enable (mkMerge [
@@ -138,7 +141,7 @@ in {
           gateway = {
             enable = true;
             # Must stay fixed: Clerk only accepts the redirect port the client was registered with.
-            settings.backends = {
+            settings.backends = mkIf cfg.remoteMcps.enable {
               context7.oauth.callback_port = 33418;
               linear.oauth.callback_port = 33419;
             };
@@ -166,7 +169,7 @@ in {
         # Credential-free backends only. Anything needing a secret is the
         # consumer's to add, so this flake stays runnable anywhere.
         mcps =
-          {
+          optionalAttrs cfg.remoteMcps.enable {
             context7 = {
               url = "https://mcp.context7.com/mcp";
               oauth.enabled = true;
