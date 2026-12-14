@@ -220,7 +220,7 @@ in {
           lsp =
             {
               laravel = {
-                command = ["${getExe aiInputs.packages.packages.${pkgs.stdenv.hostPlatform.system}.php.laravel-lsp}"];
+                command = ["${getExe aiInputs.packages.packages.${pkgs.stdenv.hostPlatform.system}.laravel.lsp}"];
                 extensions = [".php" ".blade.php"];
               };
             }

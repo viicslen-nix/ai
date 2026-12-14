@@ -206,7 +206,7 @@ in {
           lsp =
             {
               laravel = {
-                command = ["${getExe pkgsFor.php.laravel-lsp}"];
+                command = ["${getExe pkgsFor.laravel.lsp}"];
                 extensions = [".php" ".blade.php"];
               };
             }
