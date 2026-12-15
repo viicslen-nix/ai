@@ -110,7 +110,7 @@ persistence entry.
 ## t3code cannot join the shared worktree tree
 
 worktrunk and workmux are both pointed at `../.worktrees/<repo>/<branch>`
-(see the consumer's `modules/home-manager/programs/workmux/CONTEXT.md`). t3code is deliberately left out of that, because
+(see the consumer's `docs/context/modules/home-manager/programs/workmux.md`). t3code is deliberately left out of that, because
 its worktree location is hardcoded:
 
 ```ts
@@ -141,7 +141,7 @@ top level (`package`, `finalPackage`, `stateDir`, `desktopApp`, `serve.*`) from
 one `instanceOptions` function, and the config loops over both. Its default
 package, `t3code.nightly` from the packages subflake, already renames
 everything that would collide in the profile (see that package's
-`CONTEXT.md`); the module only reads the new names back from passthru, falling
+`docs/context/by-name/t3code.md`); the module only reads the new names back from passthru, falling
 back to upstream's for any other packaging.
 
 Two things stay top-level on purpose. `cloudflaredPackage` is the same binary

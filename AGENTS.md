@@ -2,8 +2,11 @@
 
 Rules for agents changing this repo. `content/AGENTS.md` is a different file:
 it is the global prompt this flake ships to every harness, so repo rules never
-go there. The story behind each rule lives in `CONTEXT.md` (root, and the one in
-the directory you touch); read it before changing the code a rule guards.
+go there. The story behind each rule lives in `docs/context/`, which mirrors the repo:
+`<dir>` maps to `docs/context/<dir>.md`, or `docs/context/<dir>/README.md`
+when a subdirectory has its own; the root's is `docs/context/README.md`. Read
+the root's and the one for the directory you touch before changing the code a
+rule guards.
 
 ## Skills
 

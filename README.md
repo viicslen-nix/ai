@@ -295,5 +295,5 @@ content/       every markdown payload
 ```
 
 [`AGENTS.md`](AGENTS.md) holds the rules for changing this repo;
-[`CONTEXT.md`](CONTEXT.md) the reasoning behind them — what was tried, what
+[`docs/context/`](docs/context/README.md) the reasoning behind them — what was tried, what
 broke, and why the obvious shape is sometimes wrong.
