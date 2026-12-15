@@ -46,9 +46,21 @@ Otherwise skip it and tell the user in one line that they can request one with `
 
 ## Queries   (only when the diff adds, changes or removes a database query)
 
-**Added** — <what it does>
-**Updated** — <what changed: SQL, call site or frequency>
-**Removed** — <why; what replaces it, if anything>
+<summary table, only with three or more queries>
+
+### ![added](https://img.shields.io/badge/added-2ea043) ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) ![index: none](https://img.shields.io/badge/index-none-cf222e) ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e)
+<what it does, one line> — `<file:line>`
+<sql or diff block>
+<only what a badge can't say>
+> [!WARNING]   (only for a red badge)
+> <the risk, one line>
+
+## Performance   (only when the diff changes runtime cost)
+
+| Metric | Before | After | Change | Basis |
+| --- | --- | --- | --- | --- |
+> [!WARNING]   (only for a red row, or an estimate on a hot path)
+> <the risk, one line>
 
 ## Merge Danger
 
@@ -113,13 +125,52 @@ Concrete before/after proof that the change works. A diff with any visible effec
 ### Queries
 List every database query the diff adds, changes or removes, so the reviewer can judge its performance. Include queries built through an ORM or query builder (Eloquent, ActiveRecord, Prisma, …), not just raw SQL.
 
-For each query:
-- **What happens to it**, as a bold label opening its entry: **Added** (a new query that did not run before), **Updated** (an existing query whose SQL, call site or frequency changes — say which), or **Removed** (a query that no longer runs, including one replaced by another; name the replacement). A query that only moves between files with identical SQL and frequency is not listed.
-- **The SQL itself** in a `sql` block, as the database receives it. For an ORM query, write out the SQL it generates (for example with `toRawSql()`); never paste only the ORM code. For an updated query, use a `diff` block of the old and new SQL; for a removed one, the old SQL is enough, and its indexes need no review.
-- **Where and how often it runs**: the call site (`file:line`) and when it runs, such as per request, per row inside a loop (an N+1), in a queued job, or once in a migration.
-- **Indexes**: the index it relies on, or say plainly that none covers its `WHERE` / `JOIN` / `ORDER BY` columns. Add `EXPLAIN` output when you can run it against a realistic database; otherwise say it was not run.
+Open each query with a level-3 heading made of four shields.io badges, then one line saying what it does and its call site (`file:line`), then the SQL. Below the SQL, keep only what a badge can't say, such as why a missing index is acceptable or what replaces a removed query. A query that only moves between files with identical SQL and frequency is not listed.
 
-Flag a full scan of a large table, an N+1, an unbounded result set, or a lock-heavy write in Merge Danger as a performance risk.
+**Badges.** Build each as `![<label>: <value>](https://img.shields.io/badge/<label>-<value>-<hex>)`; the change badge has no label (`badge/added-2ea043`). In the URL, encode spaces as `%20` and double a literal `-` as `--`. The alt text repeats the value, so the entry still reads in plain-text email and `gh pr view`.
+
+| Badge | Value → colour |
+| --- | --- |
+| change | `added` (did not run before) `2ea043` · `updated` (SQL, call site or frequency changes; say which) `bf8700` · `removed` (no longer runs; name any replacement) `8b949e` |
+| `runs` | `once` / `migration` `8b949e` · a job or schedule (`daily per tenant`, `per job`) `0969da` · `per request` `bf8700` · `per row` (an N+1) `cf222e` |
+| `index` | the index name `2ea043` · `partial` (covers only leading columns) `bf8700` · `none` or `full scan` `cf222e` |
+| `EXPLAIN` | the access type it showed (`range`, `eq_ref`) `2ea043` · `ALL` `cf222e` · `not run` `8b949e` |
+
+A removed query takes only the change and `runs` badges; its indexes need no review.
+
+**SQL.** Put it in a `sql` block, as the database receives it. For an ORM or query-builder query (Eloquent, ActiveRecord, Prisma, …), write out the SQL it generates (for example with `toRawSql()`); never paste only the ORM code. For an updated query, use a `diff` block of the old and new SQL. Run `EXPLAIN` when a realistic database is reachable.
+
+**Warnings.** Every red badge, and any unbounded result set or lock-heavy write, gets a `> [!WARNING]` alert under that entry stating the risk in one line, and a performance-risk line in Merge Danger.
+
+**Summary table.** With three or more queries, open the section with one row per query, in entry order, so the reviewer sees every red badge before reading any SQL:
+
+```markdown
+| | Query | Runs | Index | EXPLAIN |
+| --- | --- | --- | --- | --- |
+| ![added](https://img.shields.io/badge/added-2ea043) | prune legacy notifications | ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) | ![index: none](https://img.shields.io/badge/index-none-cf222e) | ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e) |
+```
+
+### Performance
+Show the reviewer what the change costs at runtime, so they don't have to infer it. Include it whenever the diff changes work on a path that runs often or at scale: algorithmic complexity, work per request, render or loop iteration, network calls or payload size, memory, bundle or binary size, startup time, caching, concurrency or locking. Database queries belong in Queries; mention them here only for their net effect on a metric below.
+
+For each implication:
+- **Where and how often**: the code (`file:line`) and when it runs: per request, per keystroke, per row, once at boot.
+- **Direction and size**, measured when the environment allows: a benchmark, profiler, bundle analyzer or timed command, run on both `origin/<base>` and this branch with the same input. Name the command and environment below the table. When you cannot measure, give an **estimate** with its reasoning (e.g. `O(n) → O(n log n) in the number of listings, n ≤ 10k`).
+- **Trade-offs**: a gain paid for elsewhere (memory for speed, a cache that can go stale, a slower cold start) gets its own row, so the cost shows in red beside the gain.
+
+Each row of the `Metric | Before | After | Change | Basis` table ends in two shields.io badges, built like the Queries badges but with no label:
+
+| Column | Value → colour |
+| --- | --- |
+| Change | `faster` / `smaller` `2ea043` · `slower` / `larger` `cf222e` · `neutral` `8b949e` |
+| Basis | `measured` `0969da` · `estimate` `8b949e` |
+
+```markdown
+| p95 import time | 41 s | 3.2 s | ![faster](https://img.shields.io/badge/faster-2ea043) | ![measured](https://img.shields.io/badge/measured-0969da) |
+| peak memory | 180 MB | ~260 MB | ![larger](https://img.shields.io/badge/larger-cf222e) | ![estimate](https://img.shields.io/badge/estimate-8b949e) |
+```
+
+A red row, or an estimate on a hot path, gets a `> [!WARNING]` alert under the table stating the risk in one line, and a performance-risk line in Merge Danger.
 
 ### Merge Danger
 - **Door:** a **two-way door** is cheap to walk back (revert the commit, flip a flag). A **one-way door** is not: destructive migrations, data deletion or rewrites, published API/schema changes consumers adopt, sent emails or webhooks, irreversible infra. Say which, and why if it isn't obvious.
