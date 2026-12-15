@@ -12,7 +12,8 @@ description: use when the user asks to file, open, or create a PR
 - Check whether a pull request for this branch already exists. If one does, reuse it — update its title and body instead of opening another.
 
 ## PR Creation & Workflow
-- Prefer `gh` for PR discovery and creation. Pass the body with `--body-file` so code fences and Mermaid survive shell quoting.
+- Prefer `gh` for PR discovery and creation. Pass the body with `--body-file` so code fences and Mermaid survive shell quoting. If `gh pr create` fails on an exhausted GraphQL rate limit, open it through REST: `gh api repos/<owner>/<repo>/pulls -f title=... -f head=... -f base=... -F body=@<file>`.
+- Before submitting, scan the title, body, quotes and attachments for secrets and private details.
 - **Do not open draft pull requests.** Open real PRs so CI and automated checks run.
 - If the user also requests to monitor or watch the pull request, continue directly with the **babysit-pr** skill.
 
@@ -70,7 +71,7 @@ Otherwise skip it and tell the user in one line that they can request one with `
 ## Deployment / ## Runbook / ## Merge Checklist   (only when they apply)
 
 ---
-<AI model and harness used to make the changes>
+Created with <model> in <harness>.
 ```
 
 Skip preambles and keep prose brief. Use the repo's domain language — its `GLOSSARY.md` when one exists. Omit a section entirely when nothing belongs in it; never write "N/A". Summary, Evidence and Merge Danger are always present.
@@ -121,6 +122,7 @@ Concrete before/after proof that the change works. A diff with any visible effec
   ```
 
 - Below that, say plainly what was verified and how (typecheck, manual check) and what was not.
+- Proof is not coverage: a repro or temporary test you ran and removed proves the fix but stays out of the repo. When no permanent test cleared the repo's bar, write `Tests kept: none` and show the proof instead.
 
 ### Queries
 List every database query the diff adds, changes or removes, so the reviewer can judge its performance. Include queries built through an ORM or query builder (Eloquent, ActiveRecord, Prisma, …), not just raw SQL.
@@ -175,6 +177,9 @@ A red row, or an estimate on a hot path, gets a `> [!WARNING]` alert under the t
 ### Merge Danger
 - **Door:** a **two-way door** is cheap to walk back (revert the commit, flip a flag). A **one-way door** is not: destructive migrations, data deletion or rewrites, published API/schema changes consumers adopt, sent emails or webhooks, irreversible infra. Say which, and why if it isn't obvious.
 - **Blast Radius:** who and what is affected if it's wrong — one or two words (e.g. `internal-only`, `checkout`, `all tenants`), then the plausible failure modes: layout shift, mobile breakage, broken consumers, performance, permissions, cost. Consider all of them; list only the real ones.
+
+### Attribution
+End the body with `Created with <model> in <harness>.`, naming every model that wrote part of the change, subagents included. Use the human-readable model name the harness, runtime info or model catalog reports, verbatim, even when it is newer than your training data or unfamiliar. Write the harness name alone only when the harness exposes no model identity.
 
 ## Deployment & Runbook Sections
 Tell whoever merges and ships the PR what they have to *do*, not just what changed. Read the diff for anything that does not take effect by deploying the code alone: migrations, backfills, artisan/rake/manage commands, cache or search-index rebuilds, feature flags, new env vars or secrets, config changes, new infrastructure (queues, buckets, topics, tables, DNS, IAM), cron or worker changes, and dependency order between services or repos. These items are usually what makes a door one-way — keep Merge Danger consistent with them.
