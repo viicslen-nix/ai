@@ -1,5 +1,5 @@
 ---
-description: use when the user asks to file, open, or create a PR
+description: Write and open a pull request. Use whenever you create a PR, asked or as a step of other work, through any tool (gh, a host PR tool), and when you rewrite an existing PR's title or body.
 ---
 
 # File PR Skill
