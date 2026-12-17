@@ -72,7 +72,7 @@ with lib; let
   };
   ponytailIntegration = import ./integrations/ponytail.nix {inherit lib cfg config pkgs aiInputs isAttrs options;};
   openCodeReviewIntegration = import ./integrations/open-code-review.nix {inherit lib cfg pkgs aiInputs isAttrs;};
-  print3dIntegration = import ./integrations/print3d.nix {inherit lib cfg pkgs;};
+  print3dIntegration = import ./integrations/print3d.nix {inherit lib cfg pkgs aiInputs isAttrs;};
   mcpGatewayIntegration = import ./integrations/mcp-gateway.nix {
     inherit lib cfg pkgs config;
     mcps = effectiveMcps;
@@ -156,13 +156,9 @@ with lib; let
     ponytail = ponytailIntegration;
     superset = supersetIntegration;
     open-code-review = openCodeReviewIntegration;
+    print3d = print3dIntegration;
   };
-  allIntegrations =
-    skillIntegrations
-    // {
-      gateway = mcpGatewayIntegration;
-      print3d = print3dIntegration;
-    };
+  allIntegrations = skillIntegrations // {gateway = mcpGatewayIntegration;};
   renameSkills = import ../../builders/renameSkills.nix {inherit lib pkgs;};
   skillDir = import ../../builders/skillDir.nix {inherit lib pkgs;};
   agentFor = import ../../builders/agentFor.nix {inherit lib pkgs;};
@@ -535,7 +531,8 @@ in {
         ++ jevIntegration.warnings
         ++ ponytailIntegration.warnings
         ++ supersetIntegration.warnings
-        ++ openCodeReviewIntegration.warnings;
+        ++ openCodeReviewIntegration.warnings
+        ++ print3dIntegration.warnings;
     }
     # With the gateway on, clients see only the gateway; the real servers
     # become its backends.

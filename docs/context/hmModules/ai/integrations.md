@@ -244,4 +244,20 @@ passes it with `--with`. Its model download tools write to a local ComfyUI
 workspace, not into a container. Its partner-model tools spend Comfy credits
 only after `auth_login` and with `confirm_spend`.
 
-The servers are pinned to exact versions; bump them by hand.
+The servers are pinned to exact versions; bump them by hand. build123d-mcp's
+version also names the wheel its skills come from, so one bump moves both.
+
+**Skills.** build123d-mcp ships `b123d-modeling`, `b123d-edit` and `b123d-repair`
+inside its wheel and installs them with an `install_skill` tool that writes into
+each project's `.claude/skills`. The integration reads them from the pinned wheel
+instead (`b123d-drawing` is deprecated upstream and left out). Their only
+Claude-specific syntax, `[SEND: …]`/`[ASK: …]`, does not occur in these three, so
+every harness gets them verbatim.
+
+`make-printable` is ours, written after a first model passed every automated
+check yet had a claw root hanging beside the band and a shoulder stub inside a
+stone seat. Both parts fused into one valid solid, so neither `validate()` nor
+Loupe can see them; seating checks and views from below do. Its Mesher rule is
+measured: on that model, `export_stl()` and the server's `export()` both wrote 24
+non-manifold edges (vertices under 1 µm apart at sphere poles) that Loupe reports
+as NOT WATERTIGHT, while `Mesher` wrote the same solid watertight.

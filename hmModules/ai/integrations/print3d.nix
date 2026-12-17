@@ -2,10 +2,22 @@
   lib,
   cfg,
   pkgs,
+  aiInputs,
+  isAttrs,
 }:
 with lib; let
   p3d = cfg.integrations.print3d;
   uv = getExe pkgs.uv;
+
+  # Keep in step with the version the MCP launch pins below.
+  build123dMcpVersion = "0.3.92";
+  build123dMcpWheel = pkgs.fetchzip {
+    url = "https://files.pythonhosted.org/packages/py3/b/build123d-mcp/build123d_mcp-${build123dMcpVersion}-py3-none-any.whl";
+    extension = "zip";
+    stripRoot = false;
+    hash = "sha256-nmvTMZ0ESe0myVeQnSmQEMH+khHdqFV4cvGF7LppERE=";
+  };
+  upstreamSkill = name: "${build123dMcpWheel}/build123d_mcp/skills/${name}/SKILL.md";
 
   # Loupe needs mcp<2 (nixpkgs has 2.x) and breaks under `uvx`, which unpacks its bundled scripts inside uv's cache.
   loupeSrc = pkgs.fetchzip {
@@ -15,11 +27,16 @@ with lib; let
     hash = "sha256-YM0T4RZ18r+PaCbWdw8vP7bkNpoIxo6igE8g4GR8LDA=";
   };
 in {
+  # Upstream's own skills, read from the wheel the server runs; its install_skill tool would write them into each project.
+  skills =
+    aiInputs.viicslen-lib.lib.skills.mkSkillAttrSet ../../../content/integrations/skills/print3d
+    // genAttrs ["b123d-modeling" "b123d-edit" "b123d-repair"] upstreamSkill;
+
   mcps =
     optionalAttrs p3d.functional.enable {
       build123d = {
         command = uv;
-        args = ["tool" "run" "--python" "3.12" "build123d-mcp@0.3.92"];
+        args = ["tool" "run" "--python" "3.12" "build123d-mcp@${build123dMcpVersion}"];
       };
       loupe = {
         command = uv;
@@ -56,4 +73,8 @@ in {
       };
     };
   };
+
+  warnings =
+    optional (p3d.enable && !(isAttrs cfg.skills))
+    "`modules.programs.ai.integrations.print3d.enable` adds its skills only when `modules.programs.ai.skills` is an attribute set.";
 }
