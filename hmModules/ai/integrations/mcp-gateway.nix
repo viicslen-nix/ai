@@ -23,10 +23,12 @@ with lib; let
         command = escapeShellArgs ([server.command] ++ (server.args or []));
         # The service's HOME is its state dir; hand stdio backends the real one back. The gateway passes them
         # only HOME, PATH and TMPDIR, so forward the runtime dir too (it expands `${…}` from its own env).
-        env = {
-          HOME = config.home.homeDirectory;
-          XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR}";
-        } // (server.env or {});
+        env =
+          {
+            HOME = config.home.homeDirectory;
+            XDG_RUNTIME_DIR = "\${XDG_RUNTIME_DIR}";
+          }
+          // (server.env or {});
       }
     )
     // removeAttrs server ["command" "args" "url" "env"];
@@ -34,8 +36,12 @@ with lib; let
   # Leave `meta_mcp.warm_start` unset; naming backends there narrows warm-start to them.
   settings =
     recursiveUpdate {
-      server.port = gcfg.port;
+      server =
+        {inherit (gcfg) port;}
+        // optionalAttrs (gcfg.requestTimeout != null) {request_timeout = "${toString gcfg.requestTimeout}s";};
       backends = mapAttrs (_: toBackend) mcps;
+      # It caches every tool result by its arguments, so re-checking a changed file returns the old verdict.
+      cache.enabled = false;
     }
     gcfg.settings;
 
@@ -60,6 +66,17 @@ in {
         type = types.port;
         default = 39400;
         description = mdDoc "Port the gateway listens on (loopback only).";
+      };
+
+      requestTimeout = mkOption {
+        type = types.nullOr types.ints.positive;
+        default = null;
+        example = 320;
+        description = mdDoc ''
+          Seconds a backend call may take, as `server.request_timeout`. Also gives
+          Claude Code's gateway entry a `timeout` 10 s longer, past its 60 s
+          per-request default. Null keeps both defaults (gateway: 30 s).
+        '';
       };
 
       settings = mkOption {

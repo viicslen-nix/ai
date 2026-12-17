@@ -572,6 +572,13 @@ in {
         enableMcpIntegration = true;
         commands = mkDefaultAttrs claudeCodeCommands;
         agents = mkDefaultAttrs (mapAttrs (agentFor "claude-code") effectiveAgents);
+        # Not via programs.mcp, which would hand `timeout` to every harness; outlasting the gateway lets its own timeout error through.
+        mcpServers = let
+          gw = cfg.integrations.gateway;
+        in
+          mkIf (gw.enable && gw.requestTimeout != null) {
+            gateway = mcpGatewayIntegration.servers.gateway // {timeout = (gw.requestTimeout + 10) * 1000;};
+          };
         context = ctxFor "claude-code";
         skills = mkIf (hasGlobalSkills && hasClaudeCodeSkillsOption) (mkDefaultSkills claudeCodeSkills);
         settings =

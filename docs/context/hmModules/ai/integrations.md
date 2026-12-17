@@ -27,6 +27,28 @@ cwd-relative `gateway.yaml`; only `serve` falls back to
 `~/.config/mcp-gateway/gateway.yaml`. This env var is the one knob that points
 all of them at the generated config from any directory.
 
+## `mcp-gateway.nix` — `requestTimeout`
+
+Two limits cut a slow backend call, and the client's fires first. The gateway's
+`server.request_timeout` defaults to 30 s; Claude Code gives an HTTP MCP server
+60 s to start answering each request and aborts with `The operation timed out.`
+The gateway logs neither outcome, so the call simply never completes in its
+journal. A build123d render took longer than that while still writing its PNG.
+
+`requestTimeout` sets both, Claude Code's 10 s longer so the gateway's own
+error is what the agent sees. Claude Code's value is its per-server `timeout`
+(ms) on a `programs.claude-code.mcpServers` entry, not on `programs.mcp`, whose
+free-form keys reach every harness's config.
+
+## `mcp-gateway.nix` — `cache.enabled = false`
+
+mcp-gateway caches every tool result for 60 s, keyed by server, tool and
+arguments, whatever the tool does. A checker called twice on the same path
+returned its first verdict after the file had changed, and the same goes for any
+tool whose answer depends on state (a CAD session, an inbox). The
+cache only saves repeat calls, which agents rarely make on purpose; a consumer
+can still turn it back on through `settings`.
+
 ## `openwiki.nix` — why an integration, not its own module
 
 OpenWiki's `integrations install <host>` does exactly two things: add an
