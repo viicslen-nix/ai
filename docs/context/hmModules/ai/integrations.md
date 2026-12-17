@@ -244,6 +244,10 @@ passes it with `--with`. Its model download tools write to a local ComfyUI
 workspace, not into a container. Its partner-model tools spend Comfy credits
 only after `auth_login` and with `confirm_spend`.
 
+**Slicing.** `orcaslicer-mcp` (the packages flake) drives a running
+OrcaSlicer 2.5 through its MCP plugin, which the user installs once from Orca's
+Plugins menu; nothing here can. It ships its own skill, `orcaslicer-mcp`.
+
 The servers are pinned to exact versions; bump them by hand. build123d-mcp's
 version also names the wheel its skills come from, so one bump moves both.
 

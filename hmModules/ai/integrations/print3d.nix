@@ -8,6 +8,7 @@
 with lib; let
   p3d = cfg.integrations.print3d;
   uv = getExe pkgs.uv;
+  orcaslicer-mcp = aiInputs.packages.packages.${pkgs.stdenv.hostPlatform.system}.python.orcaslicer-mcp;
 
   # Keep in step with the version the MCP launch pins below.
   build123dMcpVersion = "0.3.92";
@@ -30,7 +31,8 @@ in {
   # Upstream's own skills, read from the wheel the server runs; its install_skill tool would write them into each project.
   skills =
     aiInputs.viicslen-lib.lib.skills.mkSkillAttrSet ../../../content/integrations/skills/print3d
-    // genAttrs ["b123d-modeling" "b123d-edit" "b123d-repair"] upstreamSkill;
+    // genAttrs ["b123d-modeling" "b123d-edit" "b123d-repair"] upstreamSkill
+    // optionalAttrs p3d.slicer.enable {orcaslicer-mcp = orcaslicer-mcp.skill;};
 
   mcps =
     optionalAttrs p3d.functional.enable {
@@ -48,6 +50,9 @@ in {
         };
       };
     }
+    // optionalAttrs p3d.slicer.enable {
+      orcaslicer.command = getExe orcaslicer-mcp;
+    }
     // optionalAttrs p3d.organic.enable {
       comfyui = {
         command = uv;
@@ -61,6 +66,8 @@ in {
       enable = mkEnableOption (mdDoc "MCP servers for designing 3D-printable models");
 
       functional.enable = mkEnableOption (mdDoc "build123d CAD and Loupe review MCP servers for functional parts") // {default = true;};
+
+      slicer.enable = mkEnableOption (mdDoc "the OrcaSlicer MCP server, which drives a running OrcaSlicer 2.5 with its MCP plugin") // {default = true;};
 
       organic = {
         enable = mkEnableOption (mdDoc "the ComfyUI MCP server for organic models (Hunyuan3D)");
