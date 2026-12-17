@@ -55,6 +55,14 @@ A local delta on `github:t3dotgg/tstack` — `skills/full-send`.
 "Full send" read as childish, so the trigger phrase becomes "ship it" and
 `skillRenames` installs the skill as `ship-it`.
 
+## catch-up.nix
+
+A local delta on `github:t3dotgg/tstack` — `skills/catch-up`.
+
+Upstream ends a DROP by settling its own thread with `t3_thread_organize`.
+Here the user settles threads themselves, so the patch drops the settle step
+and leaves only the receipt.
+
 ## council.nix
 
 A local delta on `github:t3dotgg/tstack` — `skills/council`.
