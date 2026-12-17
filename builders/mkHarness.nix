@@ -37,6 +37,14 @@
   # Where the wrapper puts them, when that is not where the module wrote them:
   # oh-my-opencode is the opencode module pointed at a directory of its own.
   destDir ? relDir,
+  # Shell run after the sync, before the harness starts.
+  preLaunch ? "",
+  # What to sync, `<path under destDir> = <source>`, from the evaluated config and
+  # `harvest <dir>`, the files the modules wrote under `<dir>`. A harness with no
+  # module of its own (grok, muse) builds its files from another target's.
+  files ? (_: harvest: harvest relDir),
+  # Shell run after the sync, with `$config_dir` set; given the evaluated config.
+  setup ? (_: ""),
 }: let
   inherit (pkgs) lib;
 
@@ -63,6 +71,8 @@
       ++ [
         enable
         {modules.programs.ai.targets = lib.genAttrs allTargets (t: t == target);}
+        # The gateway is a systemd user service nothing starts here, so the harness reaches each server itself.
+        {modules.programs.ai.integrations.gateway.enable = lib.mkForce false;}
         {
           home = {
             stateVersion = "25.11";
@@ -79,17 +89,14 @@
   # `${config.xdg.configHome}/<x>` path never appears in the latter. Upstream
   # codex leaves a leading slash on its targets, so strip one before matching.
   targetOf = f: lib.removePrefix "/" f.target;
-  owned =
-    lib.filter (f: lib.hasPrefix "${relDir}/" (targetOf f))
-    (lib.attrValues hmConfig.config.home.file);
+  harvest = dir:
+    lib.listToAttrs (map (f: lib.nameValuePair (lib.removePrefix "${dir}/" (targetOf f)) f.source)
+      (lib.filter (f: lib.hasPrefix "${dir}/" (targetOf f)) (lib.attrValues hmConfig.config.home.file)));
 
   # One line per file: relative path, tab, store path. Built at eval time so
   # the wrapper does no work beyond reading it.
   manifest = pkgs.writeText "${name}-manifest" (
-    lib.concatMapStrings (
-      f: "${lib.removePrefix "${relDir}/" (targetOf f)}\t${f.source}\n"
-    )
-    owned
+    lib.concatStrings (lib.mapAttrsToList (rel: src: "${rel}\t${src}\n") (files hmConfig.config harvest))
   );
 
   launcher =
@@ -105,6 +112,8 @@
     config_dir="$HOME/${destDir}"
     ${syncScript}/bin/ai-sync ${manifest} "$config_dir" ${destDir}
     ${lib.optionalString (configDirVar != null) ''export ${configDirVar}="$config_dir"''}
+    ${setup hmConfig.config}
+    ${preLaunch}
     exec ${lib.getExe' launcher mainProgram} "$@"
   '';
 in

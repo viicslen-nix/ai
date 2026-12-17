@@ -103,6 +103,22 @@ frontmatter**; `builders/agentFor.nix` translates them for Claude Code (adds
 allowlist). Map any new opencode tool or permission key in its `claudeTools` /
 `copilotTools` tables, or the restriction is silently lost there.
 
+## Flake layout
+
+`flake.nix` is inputs only; outputs are flake-parts modules in `parts/`,
+listed explicitly in its `imports`.
+
+- **A harness** (`nix run .#<name>`) is an entry in the perSystem `harnesses`
+  option, in the `parts/harnesses/` file for its kind (`native`, `opencode`,
+  `via-codex` for a CLI with no home-manager module). `packages` is generated
+  from it.
+- **A profile** (`nix run .#profile.<name>`) is a file in `parts/profiles/`
+  setting `profiles.<name> = { module; preLaunch; }`, imported from that
+  directory's `default.nix`.
+- **Exported modules** go in `parts/modules.nix` through `mkHmModule`, which
+  supplies `aiInputs` and the dedup `key`.
+- Paths inside `parts/` are relative to it (`../hmModules`, `../../builders`).
+
 ## Verifying
 
 Evaluate the narrow option, never a whole system:

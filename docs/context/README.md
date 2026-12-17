@@ -322,6 +322,72 @@ Config travels; credentials do not. Every harness stores its auth in its data
 directory, so a fresh machine gets the skills, agents and MCP wiring and then
 asks you to log in.
 
+### The gateway is off in a harness package
+
+`profile.nix` turns on `mcp-gateway`, so every MCP server reaches a harness as
+one `http://127.0.0.1:39400/mcp` entry. That address is a systemd user service,
+which only home-manager installs, and a harness package's files are only used
+where home-manager does not manage that harness — so a `nix run` harness was
+pointing at a gateway that is never there. `mkHarness` forces the gateway off,
+and the harness starts each server itself.
+
+### grok and muse borrow the codex target
+
+Neither has a home-manager module, so nothing writes their files. They are
+evaluated as the codex target, and mkHarness's `files` hook maps what that
+wrote (`.config/codex/skills`, `AGENTS.md`) and `programs.mcp.servers` onto
+their own layout. That submodule fills every unset field with `null`, `{}` or
+`[]`, which TOML cannot encode, so those are dropped first.
+
+- **grok**: `GROK_HOME` takes `config.toml` (`[mcp_servers.*]`), `skills/` and
+  `rules/AGENTS.md`. Its `GROK_CONFIG` overlay cannot add servers (an
+  allowlist), and its Claude compatibility reads `~/.claude`, not
+  `CLAUDE_CONFIG_DIR`. `startup_timeout_sec` is raised because uv fetches
+  build123d's wheels on first start.
+- **muse**: has no config-dir variable; its settings are always
+  `$XDG_CONFIG_HOME/muse/settings.json`. `-c mcpServers.<name>=…` only
+  overrides a server already listed there (a new name is an unknown key), and
+  pointing `XDG_CONFIG_HOME` elsewhere would also move git's and gh's config
+  for every command the agent runs. So the wrapper merges its servers into the
+  real file with `jq`, leaving other keys alone. Skills are a per-run
+  directory via `TBH_USER_SKILLS_HOME`. No global-instructions file was found
+  for it.
+
+### Profiles (`legacyPackages.<system>.profile.<p>`)
+
+A profile is the harnesses T3 Code can drive (Claude, Codex, opencode, pi,
+Copilot, Grok, Muse) again with one more module and their files synced to
+`<destDir>-<p>`; opencode v1 is retired and T3 Code has no use for it. A directory of its own is not optional: on a home-manager host
+the plain directory is managed, so `ai-sync` would stand down and the profile's
+extra config would never land; elsewhere the two would overwrite each other's
+symlinks on every switch. Antigravity is left out, since `agy` has no
+config-dir variable to point elsewhere.
+
+`profile.<p>` is the T3 Code launcher with the harness wrappers merged into it,
+which is why it lives in `legacyPackages`: `packages` must hold derivations
+only. Each wrapper keeps the harness's own binary name, so `t3code` can take
+them as `providerPackages` — its wrapper prefixes those on `PATH`, ahead of
+anything the caller sets, and a `claude-print3d` would never be found. Its
+`T3CODE_HOME` is separate because a second server on a home already in use
+exits with `ServerAlreadyRunningError`.
+
+`print3d`'s `preLaunch` opens OrcaSlicer and exports `AI_SLICER_STARTED`, so
+the harnesses T3 Code spawns for each session do not reopen it after you
+close it.
+
+### Where the flake's outputs are defined
+
+`flake.nix` holds only the inputs; every output is a flake-parts module under
+`parts/`. Harnesses and profiles are perSystem options (`harnesses`,
+`profiles`, both `lazyAttrsOf raw`) rather than `let` bindings, because the
+profile machinery reads the harness specs from another file, and an option
+is the one way a part can see what another part defined. `parts/pkgs.nix`
+puts `pkgs` (with the opencode overlay), `llm` and `mkHarness` into every
+perSystem module's arguments. The split was checked output by output: every
+package, profile, dev shell and formatter evaluated to the same drvPath
+before and after. Only the statix check changed, because it reads the source
+tree.
+
 ## How `ai-sync` decides what it owns
 
 No manifest of past state: the target answers the question itself.
@@ -751,7 +817,8 @@ Four things are less obvious:
 - pi.nix's module requires `osConfig`, which only home-manager's NixOS module
   passes. `hmModules/pi` defaults `_module.args.osConfig` to `{}`; a special
   arg wins over it.
-- The two are paired in `flake.nix` (`piModule`), not by an `imports` inside
+- The two are paired where they are used (`piModule` in `parts/modules.nix`,
+  the pi harness in `parts/harnesses/native.nix`), not by an `imports` inside
   `hmModules/pi`: that would read `aiInputs`, which for an exported module is a
   `_module.args` value, and `imports` cannot depend on those without infinite
   recursion.

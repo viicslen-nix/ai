@@ -34,6 +34,8 @@ nix run github:viicslen-nix/ai#codex
 nix run github:viicslen-nix/ai#copilot
 nix run github:viicslen-nix/ai#antigravity
 nix run github:viicslen-nix/ai#pi
+nix run github:viicslen-nix/ai#grok
+nix run github:viicslen-nix/ai#muse
 ```
 
 Each is the real harness wrapped in its configuration: the wrapper syncs the
@@ -52,9 +54,32 @@ replaces without asking, `AI_SYNC=skip` never does.
 > leaves its files alone and just runs the harness — home-manager owns them.
 
 > [!NOTE]
+> Muse reads MCP servers only from its own `settings.json`, so `#muse` merges
+> them into `~/.config/muse/settings.json` (keeping your other entries) and
+> those servers stay there for a plain `muse` too. Its skills are synced to
+> `~/.config/muse` as usual. It gets no AGENTS.md.
+
+> [!NOTE]
 > Antigravity has no config-directory variable: `agy` reads `~/.gemini`
 > wherever it runs, so that is what `#antigravity` writes. Every other harness
 > is pointed at a directory of its own.
+
+### Profiles
+
+```bash
+nix run github:viicslen-nix/ai#profile.print3d         # T3 Code desktop (= .t3code)
+nix run github:viicslen-nix/ai#profile.print3d.claude  # or .codex / .opencode / .pi / .copilot / .grok / .muse alone
+```
+
+T3 Code gets those seven harnesses as its providers, each already on the
+profile.
+
+A profile is the same harness with extra config, synced to
+`<config dir>-<profile>` (`~/.config/claude-print3d`), so it needs its own
+login once. `print3d` turns on the print3d integration with its organic half
+and opens OrcaSlicer (the one on `PATH`, else nixpkgs') if it is not already
+running. OrcaSlicer still needs the OrcaSlicer MCP plugin installed once from
+its Plugins menu, and the organic tools a ComfyUI at `127.0.0.1:8188`.
 
 ## What's in it
 
@@ -78,10 +103,11 @@ never adds it separately.
 
 | Output | What |
 | --- | --- |
-| `packages.<system>.claude` / `codex` / `copilot` / `antigravity` / `pi` | A harness wrapped with its config |
+| `packages.<system>.claude` / `codex` / `copilot` / `antigravity` / `pi` / `grok` / `muse` | A harness wrapped with its config |
 | `packages.<system>.opencode` (= `default`, `opencode2`) | opencode v2, launcher `opencode2` |
 | `packages.<system>.opencode1` | opencode v1, with an `op1` alias |
 | `packages.<system>.oh-my-opencode` | opencode v1 with oh-my-opencode, in `~/.config/oh-my-opencode` |
+| `legacyPackages.<system>.profile.print3d` | T3 Code with the print3d setup; `.claude` / `.codex` / `.opencode` / `.pi` / `.copilot` / `.grok` / `.muse` alone |
 | `homeManagerModules.default` | Everything below, with `aiProfile` on |
 | `homeManagerModules.ai` | The fan-out mechanism, `modules.programs.ai` |
 | `homeManagerModules.profile` | The opinions, `modules.programs.aiProfile` |
@@ -288,6 +314,8 @@ excluded from `nix fmt`.
 > `flake = false` input instead, like `mattpocock-skills`.
 
 ```text
+flake.nix      inputs only
+parts/         flake-parts modules: harnesses/, profiles/, modules.nix, dev.nix, pkgs.nix
 builders/      mkHarness.nix + sync.sh — every package is built from these
 hmModules/     home-manager modules; opencode/ holds v1, v2, oh-my and the service
 nixosModules/  opencode-web
