@@ -72,6 +72,7 @@ with lib; let
   };
   ponytailIntegration = import ./integrations/ponytail.nix {inherit lib cfg config pkgs aiInputs isAttrs options;};
   openCodeReviewIntegration = import ./integrations/open-code-review.nix {inherit lib cfg pkgs aiInputs isAttrs;};
+  print3dIntegration = import ./integrations/print3d.nix {inherit lib cfg pkgs;};
   mcpGatewayIntegration = import ./integrations/mcp-gateway.nix {
     inherit lib cfg pkgs config;
     mcps = effectiveMcps;
@@ -131,7 +132,8 @@ with lib; let
     cfg.mcps
     // optionalAttrs cfg.integrations.mempalace.enable mempalaceIntegration.mcps
     // optionalAttrs cfg.integrations.openwiki.enable openwikiIntegration.mcps
-    // optionalAttrs cfg.integrations.browser-harness.enable browserHarnessIntegration.mcps;
+    // optionalAttrs cfg.integrations.browser-harness.enable browserHarnessIntegration.mcps
+    // optionalAttrs cfg.integrations.print3d.enable print3dIntegration.mcps;
   effectiveCommands =
     cfg.commands
     // optionalAttrs cfg.integrations.mempalace.enable mempalaceIntegration.commands
@@ -155,7 +157,12 @@ with lib; let
     superset = supersetIntegration;
     open-code-review = openCodeReviewIntegration;
   };
-  allIntegrations = skillIntegrations // {gateway = mcpGatewayIntegration;};
+  allIntegrations =
+    skillIntegrations
+    // {
+      gateway = mcpGatewayIntegration;
+      print3d = print3dIntegration;
+    };
   renameSkills = import ../../builders/renameSkills.nix {inherit lib pkgs;};
   skillDir = import ../../builders/skillDir.nix {inherit lib pkgs;};
   agentFor = import ../../builders/agentFor.nix {inherit lib pkgs;};

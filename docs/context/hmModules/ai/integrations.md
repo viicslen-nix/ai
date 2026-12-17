@@ -191,3 +191,35 @@ Orca itself current. That is why the integration installs the app too, from
 follows — `update-subflake ai` alone leaves it), and it is built in
 numtide's cache. The package also ships a `bin/orca` CLI shim, which collides
 with the GNOME screen reader's `orca` if both end up in one profile.
+
+## `print3d.nix` — free, local 3D-printable models
+
+MCP servers for designing printable models. Everything is free and local: the
+paid generators (Meshy, Tripo) only open their APIs on paid plans. The GPU
+service the organic half drives is the consumer's job; the nixos repo runs it
+as the `comfyui` container.
+
+**Functional parts.** build123d-mcp designs parametric parts in code
+(build123d/OCP) and checks them (`measure`, `analyze_printability`, `export`
+to STL/STEP). Loupe reviews the STLs independently (watertightness, wall
+thickness, overhangs, contact sheets); its `slice` tool hardcodes macOS Bambu
+Studio paths and does nothing on Linux.
+
+Neither runs from nixpkgs, which has no build123d, cadquery or OCP. Both run
+through `uv` from PyPI manylinux wheels, which need nix-ld (or a non-NixOS
+host) for their native libraries. VTK renders headless via EGL with no
+`DISPLAY` and no Xvfb.
+
+Loupe is fetched as a wheel and put on `PYTHONPATH` instead of launched with
+`uvx loupe-cad`, because nixpkgs' `mcp` is 2.x while Loupe pins `mcp<2`, and
+under `uvx` every tool fails with `The project directory … is inside the cache
+directory`: Loupe runs its bundled scripts with `uv run <script>.py`, and uvx
+unpacks them into uv's cache. From a store path they run fine.
+
+**Organic models.** Comfy-Org's `comfy-mcp` drives a ComfyUI at `comfyUrl`. It
+wraps `comfy-cli`, which is not a dependency of `comfy-mcp`, so the launch
+passes it with `--with`. Its model download tools write to a local ComfyUI
+workspace, not into a container. Its partner-model tools spend Comfy credits
+only after `auth_login` and with `confirm_spend`.
+
+The servers are pinned to exact versions; bump them by hand.
