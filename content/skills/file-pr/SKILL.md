@@ -49,7 +49,7 @@ Otherwise skip it and tell the user in one line that they can request one with `
 
 <summary table, only with three or more queries>
 
-### ![added](https://img.shields.io/badge/added-2ea043) ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) ![index: none](https://img.shields.io/badge/index-none-cf222e) ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e)
+### ![added](https://img.shields.io/badge/added-8250df) ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) ![index: none](https://img.shields.io/badge/index-none-cf222e) ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e)
 <what it does, one line> — `<file:line>`
 <sql or diff block>
 <only what a badge can't say>
@@ -129,14 +129,16 @@ List every database query the diff adds, changes or removes, so the reviewer can
 
 Open each query with a level-3 heading made of four shields.io badges, then one line saying what it does and its call site (`file:line`), then the SQL. Below the SQL, keep only what a badge can't say, such as why a missing index is acceptable or what replaces a removed query. A query that only moves between files with identical SQL and frequency is not listed.
 
-**Badges.** Build each as `![<label>: <value>](https://img.shields.io/badge/<label>-<value>-<hex>)`; the change badge has no label (`badge/added-2ea043`). In the URL, encode spaces as `%20` and double a literal `-` as `--`. The alt text repeats the value, so the entry still reads in plain-text email and `gh pr view`.
+**Badges.** Build each as `![<label>: <value>](https://img.shields.io/badge/<label>-<value>-<hex>)`; the change badge has no label (`badge/added-8250df`). In the URL, encode spaces as `%20` and double a literal `-` as `--`. The alt text repeats the value, so the entry still reads in plain-text email and `gh pr view`.
 
 | Badge | Value → colour |
 | --- | --- |
-| change | `added` (did not run before) `2ea043` · `updated` (SQL, call site or frequency changes; say which) `bf8700` · `removed` (no longer runs; name any replacement) `8b949e` |
+| change | `added` (did not run before) `8250df` · `updated` (SQL, call site or frequency changes; say which) `24292f` · `removed` (no longer runs; name any replacement) `8b949e` |
 | `runs` | `once` / `migration` `8b949e` · a job or schedule (`daily per tenant`, `per job`) `0969da` · `per request` `bf8700` · `per row` (an N+1) `cf222e` |
 | `index` | the index name `2ea043` · `partial` (covers only leading columns) `bf8700` · `none` or `full scan` `cf222e` |
 | `EXPLAIN` | the access type it showed (`range`, `eq_ref`) `2ea043` · `ALL` `cf222e` · `not run` `8b949e` |
+
+Green, yellow and red are verdicts on cost, so the change badge never uses them: an added query is not good news by default.
 
 A removed query takes only the change and `runs` badges; its indexes need no review.
 
@@ -149,7 +151,7 @@ A removed query takes only the change and `runs` badges; its indexes need no rev
 ```markdown
 | | Query | Runs | Index | EXPLAIN |
 | --- | --- | --- | --- | --- |
-| ![added](https://img.shields.io/badge/added-2ea043) | prune legacy notifications | ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) | ![index: none](https://img.shields.io/badge/index-none-cf222e) | ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e) |
+| ![added](https://img.shields.io/badge/added-8250df) | prune legacy notifications | ![runs: daily per tenant](https://img.shields.io/badge/runs-daily%20per%20tenant-0969da) | ![index: none](https://img.shields.io/badge/index-none-cf222e) | ![EXPLAIN: not run](https://img.shields.io/badge/EXPLAIN-not%20run-8b949e) |
 ```
 
 ### Performance
