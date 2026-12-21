@@ -7,11 +7,45 @@
   lib,
   pkgs,
   config,
+  aiInputs,
   ...
-}:
+} @ args:
 with lib; let
   cfg = config.modules.programs.pi;
   pi = config.programs.pi.coding-agent;
+  inherit (cfg) roam;
+
+  # Only the commands that start a server run preStart; `pi-roam status` stays instant.
+  roamPackage =
+    if roam.preStart == ""
+    then roam.package
+    else
+      pkgs.symlinkJoin {
+        name = "pi-roam-wrapped-${roam.package.version}";
+        paths = [roam.package];
+        postBuild = ''
+          rm $out/bin/pi-roam
+          ln -s ${pkgs.writeShellScript "pi-roam" ''
+            case "''${1:-}" in
+              "" | -* | start | restart | server | restore)
+                ${roam.preStart}
+                ;;
+            esac
+            exec ${getExe roam.package} "$@"
+          ''} $out/bin/pi-roam
+        '';
+        inherit (roam.package) meta;
+      };
+
+  # Linux has no Pi Roam desktop app yet. `pi-roam` starts the server unless it runs and prints a fresh owner sign-in link.
+  roamApp = aiInputs.viicslen-lib.lib.mkWebApp pkgs {
+    name = "pi-roam";
+    url = "http://127.0.0.1:8799/";
+    urlCommand = "${getExe roam.finalPackage} 2>/dev/null | sed -n 's/.*Open \\(http[^ ]*\\).*/\\1/p' | tail -n 1";
+    desktopName = "Pi Roam";
+    icon = "pi-roam";
+    categories = ["Development"];
+  };
 
   skillDir = import ../../builders/skillDir.nix {inherit lib pkgs;};
 
@@ -66,6 +100,41 @@ with lib; let
     else {};
 in {
   options.modules.programs.pi = {
+    roam = {
+      enable = mkEnableOption (mdDoc "Pi Roam, Earendil's agent workspace served to the browser");
+
+      package = mkOption {
+        type = types.package;
+        default = aiInputs.packages.packages.${pkgs.stdenv.hostPlatform.system}.pi-roam;
+        defaultText = literalExpression "aiInputs.packages.packages.\${system}.pi-roam";
+        description = mdDoc "The Pi Roam package.";
+      };
+
+      preStart = mkOption {
+        type = types.lines;
+        default = "";
+        description = mdDoc ''
+          Shell run before `pi-roam` starts, restarts or restores a server.
+          Each module appends its own lines.
+        '';
+      };
+
+      app = mkOption {
+        type = types.bool;
+        default = attrByPath ["services" "graphical-desktop" "enable"] false (args.osConfig or {});
+        defaultText = literalExpression "osConfig.services.graphical-desktop.enable";
+        description = mdDoc "Install `webapp-pi-roam`, a chromeless browser window signed in as the owner, with its desktop entry.";
+      };
+
+      finalPackage = mkOption {
+        type = types.package;
+        readOnly = true;
+        default = roamPackage;
+        defaultText = literalExpression "package, wrapped to run preStart";
+        description = mdDoc "What is installed: `package`, wrapped to run `preStart` when it has any.";
+      };
+    };
+
     enableMcpIntegration = mkEnableOption (mdDoc "forwarding `programs.mcp.servers` into pi's {file}`mcp.json`");
 
     mcpExposure = mkOption {
@@ -104,6 +173,10 @@ in {
     # pi.nix's module takes `osConfig`, which only home-manager's NixOS module
     # provides; a special arg, or home-manager's own `mkDefault null`, wins over this.
     {_module.args.osConfig = mkOptionDefault {};}
+
+    (mkIf roam.enable {
+      home.packages = [roam.finalPackage] ++ optional roam.app roamApp;
+    })
 
     (mkIf pi.enable {
       warnings = optional (!keepsAgentDir) ''

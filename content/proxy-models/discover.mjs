@@ -77,6 +77,19 @@ export async function discover(warn = console.warn) {
   return groups;
 }
 
+/** discover()'s models in pi's models.json shape, shared by the pi extension and Pi Roam's writer. */
+export function piModels(models) {
+  return models.map((m) => ({
+    id: m.id,
+    name: m.name,
+    reasoning: m.efforts.length > 0,
+    input: m.image ? ["text", "image"] : ["text"],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: m.contextWindow ?? DEFAULT_CONTEXT,
+    maxTokens: m.maxOutput ?? DEFAULT_OUTPUT,
+  }));
+}
+
 /** A harness's provider config for `group`: its API's, renamed for an owner group. */
 export function providerFor(providers, group, api) {
   if (group === api) return providers[api];

@@ -863,6 +863,19 @@ a model in `models` is the way to keep one listed through a cooldown. A
 catalog that cannot be reached leaves just `models`. opencode v1 has a different
 plugin API and keeps the static `models` list.
 
+Pi Roam takes the same pi-format providers, but only from a file:
+`~/.config/pi/server/<pi>/models.json`, read live, never from the
+`~/.config/pi/` family folder pi uses. It has no extension hook for providers
+and lists no catalog for a custom endpoint, so a file written once from
+`models` would show only the pinned aliases. Instead `write.mjs` runs
+`discover()` and replaces the file each time `pi-roam` starts a server, through
+`modules.programs.pi.roam.preStart`, which the `pi` module wraps around the
+package (the status and plugin subcommands skip it). Pi Roam treats the file
+as its own configuration and never writes it, so hand edits there are lost on
+the next start. Only the default Pi's file is written. The `app` launcher
+(`webapp-pi-roam`) goes through the same wrapped `pi-roam`, so opening the
+window refreshes the providers too.
+
 The plugin is built per harness into a self-contained directory (code, shared
 module and generated `config.json` side by side), because pi may resolve
 imports through the unresolved `extensions/<name>-models` symlink, where `../`

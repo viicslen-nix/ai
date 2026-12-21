@@ -273,13 +273,14 @@ with lib; let
   in
     # Each harness gets a self-contained directory: pi may import through the unresolved symlink.
     pkgs.runCommand "${cfg.name}-models" {} ''
-      for harness in pi opencode; do
+      for harness in pi opencode pi-roam; do
         mkdir -p $out/$harness
         cp ${src}/discover.mjs $out/$harness/
         cp ${pluginConfig} $out/$harness/config.json
       done
       cp ${src}/pi.ts $out/pi/index.ts
       cp ${src}/opencode.js $out/opencode/index.js
+      cp ${src}/pi-roam.mjs $out/pi-roam/write.mjs
     '';
 
   modelType = types.submodule ({name, ...}: {
@@ -336,8 +337,8 @@ in {
   options.modules.programs.ai.proxy = mkOption {
     default = null;
     description = mdDoc ''
-      An LLM proxy every harness can use, such as CLIProxyAPI. opencode and pi
-      get it as extra providers; Claude Code, Codex, Copilot CLI,
+      An LLM proxy every harness can use, such as CLIProxyAPI. opencode, pi and
+      Pi Roam get it as extra providers; Claude Code, Codex, Copilot CLI,
       Antigravity and Open Code Review get `<bin>-<name>` launchers beside the plain commands, or
       in their place with `default`.
     '';
@@ -429,6 +430,7 @@ in {
           opencode = targetOption "Add the providers to opencode v2.";
           opencode1 = targetOption "Add the providers to opencode v1.";
           pi = targetOption "Write the providers to pi's models.json.";
+          pi-roam = targetOption "Rewrite Pi Roam's models.json from the proxy's catalog whenever `pi-roam` starts a server.";
           github-copilot-cli = targetOption "Add the `copilot-<name>` launcher.";
           antigravity-cli = targetOption "Add the `agy-<name>` launcher.";
           open-code-review = targetOption "Add the `ocr-<name>` launcher when the open-code-review integration is enabled.";
@@ -539,6 +541,17 @@ in {
     (optionalAttrs (hasAttrByPath ["programs" "pi" "coding-agent"] options) (
       mkIf (on "pi" ["programs" "pi" "coding-agent"] && enabled ["programs" "pi" "coding-agent"]) {
         xdg.configFile."pi/extensions/${cfg.name}-models".source = "${modelsPlugin}/pi";
+      }
+    ))
+
+    # shortcut: only the default Pi's models.json; a `--pi <name>` Pi keeps its own, add it when one is used.
+    (optionalAttrs (hasAttrByPath ["modules" "programs" "pi" "roam"] options) (
+      mkIf (on "pi-roam" ["modules" "programs" "pi" "roam"] && enabled ["modules" "programs" "pi" "roam"]) {
+        # `|| true`: an unreachable proxy must never keep Pi Roam from starting.
+        modules.programs.pi.roam.preStart = ''
+          ${getExe pkgs.nodejs} ${modelsPlugin}/pi-roam/write.mjs \
+            "''${XDG_CONFIG_HOME:-$HOME/.config}/pi/server/default/models.json" || true
+        '';
       }
     ))
 
