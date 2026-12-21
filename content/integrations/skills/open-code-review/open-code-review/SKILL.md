@@ -7,11 +7,11 @@ license: Apache-2.0
 metadata:
     author: alibaba
     github-path: skills/open-code-review
-    github-pinned: v1.14.15
-    github-ref: refs/tags/v1.14.15
+    github-pinned: v1.14.17
+    github-ref: refs/tags/v1.14.17
     github-repo: https://github.com/alibaba/open-code-review
     github-repo-id: "1241960226"
-    github-tree-sha: ed5a262e1b95f559c5287da34949a1cfa5aeef40
+    github-tree-sha: 70e7a984b21ada51a031529171018bfda4110107
     homepage: https://github.com/alibaba/open-code-review
     version: 1.0.0
 name: open-code-review
@@ -176,6 +176,7 @@ Beyond the common flags above, `ocr review` exposes a few groups of controls. Ru
 - `--max-tokens <n>` — per-group prompt ceiling; defaults to the configured value or the template default (`200000`).
 - `--max-tokens-budget <n>` — cap total input + output tokens for Review. Checked before every LLM round: a group already over budget gets one final round to submit findings, no further groups are dispatched, partial results are still published, and skipped files are reported as `failed(budget)`.
 - `--analysis-max-tokens-budget <n>` — separate soft token limit for Analysis only (default `0`, unlimited). Its usage is reported in `analysis_meta.usage`, not the Review summary.
+- `--plan` — allow review planning for this run only. Planning is off by default. OCR decides whether each group needs a plan.
 - `--no-filter` — keep all review comments and skip the LLM post-filtering call.
 
 ## Gotchas
@@ -184,7 +185,6 @@ Beyond the common flags above, `ocr review` exposes a few groups of controls. Ru
 - **Working directory matters** — `ocr review` operates on the Git repo at the current directory. Use `--repo /path/to/repo` to run from elsewhere.
 - **Untracked files are reviewed in workspace mode** — running bare `ocr review` includes staged, unstaged, *and* untracked changes. Stage selectively if you want narrower scope.
 - **Large diffs may hit token limits** — `MAX_TOKENS` sets the prompt budget (`200000` in the review template; `ocr scan` uses `58888`); conversation context is compressed to stay within this prompt budget. Model output is capped separately by `MAX_COMPLETION_TOKENS` (`16384`). A file whose diff alone exceeds ~80% of `MAX_TOKENS` is skipped before the LLM is called.
-- **Plan phase triggers on either of two thresholds** — a group runs an extra risk-analysis phase before main review when its largest changed file reaches `PLAN_MODE_LINE_THRESHOLD` (default `50`) **or** it holds 2+ files whose combined changed lines reach `PLAN_MODE_GROUP_LINE_THRESHOLD` (default `100`). This adds latency but improves quality.
 - **Don't pass `--audience human`** — it streams progress UI that pollutes output. Always use `--audience agent`.
 - **Comment language follows config** — the `language` config controls review comment language, defaults to `English`, and accepts any language name (for example `English` or `中文`).
 - **Avoid output truncation** — Large review runs produce verbose output. Never pipe command output to `tail` or `head` as it drops review comments from earlier sections. Use `--output <path>` and read it in full.
