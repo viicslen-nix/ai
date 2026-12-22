@@ -202,11 +202,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797827212,
-        "narHash": "sha256-kH3yOaAsoMD9OuveGpuv0q1bkbr73Rfu18eJtKN04ws=",
+        "lastModified": 1797914558,
+        "narHash": "sha256-GfnyDbRNTTvoq4JnLSy+d3jRMTDyklHALmmctLYRoto=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "0514d242fe44cc40c30fc344e2084b05e8ec04fc",
+        "rev": "e74d995463b46319bf3099c232e768a1316e562c",
         "type": "github"
       },
       "original": {
@@ -352,11 +352,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1797772485,
-        "narHash": "sha256-OPlp/I19vxjslofEJlQXcaHAnanq/AgaEiGjDZws440=",
+        "lastModified": 1797869961,
+        "narHash": "sha256-uLJoHsRCCWi7hsUfbRAsM5D1bjs9no0mbaDDbjLMSJk=",
         "owner": "fzakaria",
         "repo": "omniflake",
-        "rev": "88ab784488c4f6b9410850e2bcdc40968c5d4a84",
+        "rev": "f384c495d206a329d35dc58d4c5ce652a4e6704a",
         "type": "github"
       },
       "original": {
@@ -370,11 +370,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797863125,
-        "narHash": "sha256-Vgx2qcI5rURyQbCzq5cYrasX1KkS0ZSshCgr8ihe4yY=",
+        "lastModified": 1797947875,
+        "narHash": "sha256-v7GxPPmnJgMyOQNGPXopeRAAb7miBtD00SntQKtF0tQ=",
         "owner": "anomalyco",
         "repo": "opencode",
-        "rev": "6a84ff056ac92e9997e8e8a0b3a13e8e329957c5",
+        "rev": "63747417b20b43540adf40b8f1eb19deab7ef8b1",
         "type": "github"
       },
       "original": {
@@ -394,11 +394,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797603567,
-        "narHash": "sha256-/9TcnOiyYhs7Q/QVXB1sMLNBDGtDuQJ8oS42AZ9TlkU=",
+        "lastModified": 1797889822,
+        "narHash": "sha256-b936QcC5+4+YoCOTZzGg5jEnJtg6xlNYwAyqvAczm4U=",
         "owner": "viicslen-nix",
         "repo": "packages",
-        "rev": "35b827bb85893c5bbfb55a4e86d05daa8fa0da01",
+        "rev": "dd7b63b742f55a18cc89dde3879dd52e4a22d23f",
         "type": "github"
       },
       "original": {
@@ -419,11 +419,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1797777585,
-        "narHash": "sha256-nSTykx1LqcwWQwLDlemb+Wk/xk+5ieNagVV79/Sr/Qo=",
+        "lastModified": 1797876041,
+        "narHash": "sha256-ZFwriCsnw9jtLomPvlCv4GjfNPc3OUIsQPDqUVjte6k=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "ef7c641d5f4acacaadb4957fa97343500bf770ee",
+        "rev": "bf5a87b05a5ca11ba7711e5a22e49e8d58dbe5d9",
         "type": "github"
       },
       "original": {
