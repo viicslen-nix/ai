@@ -7,11 +7,11 @@ license: Apache-2.0
 metadata:
     author: alibaba
     github-path: skills/open-code-review-delegate
-    github-pinned: v1.15.0
-    github-ref: refs/tags/v1.15.0
+    github-pinned: v1.15.1
+    github-ref: refs/tags/v1.15.1
     github-repo: https://github.com/alibaba/open-code-review
     github-repo-id: "1241960226"
-    github-tree-sha: 6c7a9c99a6b37ee032010c5190822662858de0aa
+    github-tree-sha: 0af90d1500386c3b0c034baa726147ea45619930
     homepage: https://github.com/alibaba/open-code-review
     version: 1.0.0
 name: open-code-review-delegate
@@ -44,6 +44,18 @@ This outputs:
 | Branch comparison | `ocr delegate preview --from main --to feature` |
 | Current branch against main | `ocr delegate preview --from main` |
 | Single commit | `ocr delegate preview -c abc123` |
+
+**GitHub PR:** `ocr delegate` does not accept a PR number or URL directly. With an authenticated `gh`, fetch the base and head commits and use range mode:
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<number> --jq '.base.sha, .head.sha'
+git fetch --no-tags --no-write-fetch-head https://github.com/<owner>/<repo>.git <base-sha> refs/pull/<number>/head
+ocr delegate preview --format json --from <base-sha> --to <head-sha>
+```
+
+Range mode requires enough local history to resolve the merge-base between the base and head commits. In a shallow clone, fetching both commits may not be sufficient; deepen or unshallow the clone if needed.
+
+Pass the same `--from <base-sha> --to <head-sha>` flags to `ocr delegate rule` in Step 2. If any command fails, report the failed step instead of falling back to workspace mode or a local branch.
 
 ### Step 2: Get Rules for Files
 
