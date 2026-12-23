@@ -138,6 +138,15 @@ with lib; let
 
       tailscaleServe = mkEnableOption (mdDoc "exposing the server over HTTPS on the Tailnet");
 
+      tailscaleServePort = mkOption {
+        type = types.port;
+        default = 443;
+        description = mdDoc ''
+          HTTPS port `tailscaleServe` takes on the Tailnet. tailscaled answers every
+          Tailnet connection to it, so a host with its own web server on 443 needs another.
+        '';
+      };
+
       traceMinLevel = mkOption {
         type = types.enum ["All" "Trace" "Debug" "Info" "Warn" "Error" "Fatal" "None"];
         default = "Warn";
@@ -279,7 +288,11 @@ in {
                 "--port"
                 (toString icfg.serve.port)
               ]
-              ++ optional icfg.serve.tailscaleServe "--tailscale-serve");
+              ++ optionals icfg.serve.tailscaleServe [
+                "--tailscale-serve"
+                "--tailscale-serve-port"
+                (toString icfg.serve.tailscaleServePort)
+              ]);
             KillMode = "mixed";
             # t3 exits 130 on SIGTERM; without this every stop/restart marks the unit failed.
             SuccessExitStatus = 130;
