@@ -202,11 +202,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798005845,
-        "narHash": "sha256-rIsZCNtX69UwUtzWCSPoAKdZxHiAnJx0MHiueylEz7o=",
+        "lastModified": 1798116058,
+        "narHash": "sha256-yU2xlJ2rlwHY1erG2Qbt0iKq0lv/TW9/jiAvmA0sEvw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
+        "rev": "ba4eb6dca862e9fb2bbf1aaeaa28289cdee6dbaa",
         "type": "github"
       },
       "original": {
@@ -370,11 +370,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1798041282,
-        "narHash": "sha256-Owh5aP39Jaiwz6oEi5KpFAfMVtHd3EADKq4cFnuz9f8=",
+        "lastModified": 1798116941,
+        "narHash": "sha256-ilBVvr1utybBOjacjm1LEs2G3JAJ90o1DZ/PATQZCrI=",
         "owner": "anomalyco",
         "repo": "opencode",
-        "rev": "8b409233a5b9978f1701a77d8303bf9dd0db231d",
+        "rev": "da459356658cc5b30365c74962bfa09eeb7ced4a",
         "type": "github"
       },
       "original": {
@@ -394,11 +394,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797972289,
-        "narHash": "sha256-UCS3ae3LW8x7j8vJ3+j/y8zSJKzRFG9qZ0bAsPdlrGQ=",
+        "lastModified": 1798046747,
+        "narHash": "sha256-U00OjVp+Mfdsd0E+jtuAwHUI3NVbMI/xw2m5OUdLOUw=",
         "owner": "viicslen-nix",
         "repo": "packages",
-        "rev": "ee18e7af1c8017ed621a9a23403948d062714ad3",
+        "rev": "3d4418069f05a234f63b516e0f52f8156e5189ad",
         "type": "github"
       },
       "original": {
