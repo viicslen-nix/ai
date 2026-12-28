@@ -2,9 +2,10 @@
 description: 'Set up, review, debug, or validate an Orca per-workspace environment recipe: the on-demand, disposable runtime (cloud sandbox, VM, SSH host, or local container) Orca creates fresh for each workspace. Use to stand up a new recipe end to end, fix an `environmentRecipes` entry in `orca.yaml`, scaffold provider lifecycle scripts, or resolve an `orca vm recipe doctor` failure. Use `orca-cli` for ordinary worktree and workspace creation with no recipe involved.'
 metadata:
     github-path: skills/orca-per-workspace-env
-    github-ref: refs/tags/v1.4.284
+    github-ref: refs/tags/v1.4.324
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: 4fcc7796045b684c1e08ac773545390d58f4765b
+    github-repo-id: "1183888342"
+    github-tree-sha: 3d3299df9890e08d28aaa82bf9c0f33a698ed9d5
 name: orca-per-workspace-env
 ---
 # Per-Workspace Environments
@@ -29,11 +30,11 @@ running anything; do not create a shell variable or run `ORCA` literally. This w
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Orca itself runs cannot read Orca's install. Re-run that command, and later Orca commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Orca build. Exception: when
+`ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Orca itself runs cannot read Orca's install. Re-run that
+command, and later Orca commands, with escalated permissions before giving up.
 
 ## Load the version-matched guide before running Orca commands
 

@@ -2,9 +2,10 @@
 description: 'Run work in separate Orca worker agents and get their results back. Use when the user invokes /orchestration, asks for Orca workers or supervision (monitor, task DAGs, ask/reply, decision gates), or asks to split, parallelize or fan out code changes across agents, worktrees or branches; use Orca workers for those. Also use when the work needs a different agent (such as Codex from Claude) or its own Orca workspace: "Have Codex (or Claude) review this and report back" means an Orca worker of that agent. Also use when you are a dispatched worker (a prompt with Task and Dispatch IDs: ask, worker_done). Unless the user asks for Orca workers or a named agent, searches, reads and research in your workspace stay with your own subagents, even in parallel. Use `orca-cli` to hand work off with nothing expected back ("hand off", "handover", "give this to another agent", "another worktree"), and for terminal control, shell commands, worktree management, and reading or waiting on terminals.'
 metadata:
     github-path: skills/orchestration
-    github-ref: refs/tags/v1.4.284
+    github-ref: refs/tags/v1.4.324
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: b0a81132a0324d4a2d5e8916aedf35ee450a96ae
+    github-repo-id: "1183888342"
+    github-tree-sha: 926c87c85ad77be76e43d3f59bcfbaf5f22f2788
 name: orchestration
 ---
 # Orca Orchestration
@@ -31,11 +32,11 @@ running anything; do not create a shell variable or run `ORCA` literally. This w
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Orca itself runs cannot read Orca's install. Re-run that command, and later Orca commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Orca build. Exception: when
+`ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Orca itself runs cannot read Orca's install. Re-run that
+command, and later Orca commands, with escalated permissions before giving up.
 
 ## Load the version-matched guide before running Orca commands
 

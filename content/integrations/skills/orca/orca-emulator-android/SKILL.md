@@ -3,9 +3,10 @@ description: 'Android device and emulator control from inside Orca over adb, wit
 license: Apache-2.0
 metadata:
     github-path: skills/orca-emulator-android
-    github-ref: refs/tags/v1.4.284
+    github-ref: refs/tags/v1.4.324
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: a73db9e29d7d6d7d2e486aa625d4950fcb392c06
+    github-repo-id: "1183888342"
+    github-tree-sha: 6d28a2e5718f93defbf188a15634ec4dd762cce2
 name: orca-emulator-android
 ---
 # Orca Emulator (Android)
@@ -30,11 +31,11 @@ running anything; do not create a shell variable or run `ORCA` literally. This w
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Orca itself runs cannot read Orca's install. Re-run that command, and later Orca commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Orca build. Exception: when
+`ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Orca itself runs cannot read Orca's install. Re-run that
+command, and later Orca commands, with escalated permissions before giving up.
 
 ## Load the version-matched guide before running Orca commands
 

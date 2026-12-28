@@ -1,11 +1,12 @@
 ---
-description: 'iOS Simulator control from inside Orca, with the live device view in Orca''s emulator pane. Use when driving a booted Apple Simulator on macOS: taps, gestures, typing, hardware buttons, rotation, and the accessibility tree, or when an iOS change needs simulator evidence. For an Android device or emulator use the Android emulator skill; build and install the app with xcodebuild or simctl first.'
+description: 'iOS Simulator control from inside Orca, with the live device view in Orca''s emulator pane. Use when driving a booted Apple Simulator on macOS: taps, gestures, typing, hardware buttons, rotation, app install and launch, and the accessibility tree, or when an iOS change needs simulator evidence. For an Android device or emulator use the Android emulator skill; build the app with xcodebuild first.'
 license: Apache-2.0
 metadata:
     github-path: skills/orca-emulator
-    github-ref: refs/tags/v1.4.284
+    github-ref: refs/tags/v1.4.324
     github-repo: https://github.com/stablyai/orca
-    github-tree-sha: c48aa83e28e41b38d670616adbfa23acbbcaf488
+    github-repo-id: "1183888342"
+    github-tree-sha: 2feb8d83a19e9b5aabd9f244d4699b3a1d394d57
 name: orca-emulator
 ---
 # Orca Emulator
@@ -33,11 +34,11 @@ running anything; do not create a shell variable or run `ORCA` literally. This w
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Orca build. Exception: on
-Windows, when `ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Orca itself runs cannot read Orca's install. Re-run that command, and later Orca commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Orca build. Exception: when
+`ORCA_CLI_COMMAND` or `ORCA_TERMINAL_HANDLE` is set (Orca supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Orca itself runs cannot read Orca's install. Re-run that
+command, and later Orca commands, with escalated permissions before giving up.
 
 ## Load the version-matched guide before running Orca commands
 
