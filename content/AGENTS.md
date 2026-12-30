@@ -73,14 +73,14 @@ Before starting multi-step work, state in one line what will run in parallel.
 - When you need to search docs, use `context7` tools.
 - If you are unsure how to do something, use `gh_grep` to search code examples from GitHub.
 - When you need to ask questions to the user, use the `question` tool.
-- Before posting anything to GitHub on the user's behalf (PR or issue comment, review, review-thread reply), load the `leaving-pr-comments` skill and follow it.
+- Before posting anything to GitHub on the user's behalf (PR or issue comment, review, review-thread reply, issue body), load the `leaving-pr-comments` skill and follow it. PR titles and bodies follow `file-pr` instead.
 - In T3 Code, prefer its MCP tools over hand-rolled equivalents.
 - Standing request for browser work, part of every task in T3 Code: verify each change with a visible UI effect in the browser with T3's `preview_*` tools against the running dev server, and capture before/after screenshots for its PR. Repo test tooling (e.g. Pest `visit()`) runs alongside this check. Call `preview_open` once, then reuse that tab with `preview_navigate` / `preview_snapshot`; a cold dev server's first load is slow, so wait it out. Screenshot at checkpoints, not after every edit.
 - Commits are signed with a key file, without any 1Password prompt, so signing works over SSH too.
 
 ## UI Copy
 
-Before writing or editing any text an app's end users read (labels, headings, statuses, toasts, error messages, notifications, emails to users), load the `ui-copy` skill. It applies the project's `.ai/ui-copy.md` overrides.
+Before writing or editing any text an app's end users read (labels, headings, statuses, toasts, error messages, notifications, emails to users), load the `ui-copy` skill. It applies the project's `ui-copy.md` overrides.
 
 ## Code Comments
 - Default to no comment. Code shows *how*; comment only to carry *why* — a non-obvious constraint, deliberate deviation, gotcha, or workaround.

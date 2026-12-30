@@ -67,7 +67,7 @@ poll() {
     | ($checks | map(select(.s == "pending")) | length) as $pending
     | [$items[]
         | select((.id | tostring | IN($own[])) | not)
-        | select((.body // "") | contains("responding on behalf of") | not)
+        | select((.body // "") | test("(^|\n)> 🤖 \\*\\*[^\n]+ on behalf of ") | not)
         | select(.kind != "review" or .body != "" or .state != "COMMENTED")
         | . + {key: key}
         | select(.key | IN($seen[]) | not)] as $new
@@ -121,7 +121,7 @@ while :; do
   [[ -n $ready ]] && echo "$ready" >"$STATE_DIR/ratelimit"
   if [[ -f $STATE_DIR/ratelimit ]] && (($(<"$STATE_DIR/ratelimit") <= now)); then
     rm -f "$STATE_DIR/ratelimit"
-    events+=("coderabbit rate limit lifted: request a review with \`pr-threads comment '@coderabbitai review'\`")
+    events+=("coderabbit rate limit lifted: if the project's file-pr overrides turn requests on, run \`pr-threads comment '@coderabbitai review'\`")
   fi
 
   timed_out=$(($(date +%s) - started >= TIMEOUT))

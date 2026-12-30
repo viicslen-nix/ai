@@ -95,5 +95,20 @@ A local delta on `github:t3dotgg/tstack` — `skills/leaving-pr-comments`.
 Upstream opens every comment with the attribution note; here the reply comes
 first and the note closes it. Upstream also allows "the user's name or GitHub login", so
 agents alternated between the git author name and the login; the patch fixes
-the form to `<name> (@<login>)` from one `gh api user` call. `patchSkill` drops
+the form to `<name> (@<login>)` from one `gh api user` call.
+
+Upstream has one fixed wording, "responding on behalf of", and never mentions
+issue bodies, so issues we opened claimed to be responding to someone. The
+patch picks the verb by what the text is (responding, commenting, writing).
+babysit-pr's `pr-watch` recognises our own comments by the note's
+`🤖 **… on behalf of` line, whatever the verb, so a rewording has to keep that
+shape or change the script with it.
+
+Projects override this skill, `ui-copy` and `file-pr` in a `<skill>.md` inside
+the repo's agent directory; each has a `<skill>-customize` command that edits
+the file. The lookup order (`.ai`, `.agents`, then a harness directory) is
+repeated in all three skills, so change it in all three. Only directories with
+tracked files count: harnesses leave untracked `.cursor/` or `.codex/`
+directories behind, and an override written there never reaches a worktree.
+`patchSkill` drops
 the upstream `agents/openai.yaml`, as with `full-stop.nix`.
