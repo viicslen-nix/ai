@@ -7,8 +7,8 @@ license: Apache-2.0
 metadata:
     author: alibaba
     github-path: skills/open-code-review
-    github-pinned: v1.15.4
-    github-ref: refs/tags/v1.15.4
+    github-pinned: v1.15.6
+    github-ref: refs/tags/v1.15.6
     github-repo: https://github.com/alibaba/open-code-review
     github-repo-id: "1241960226"
     github-tree-sha: 4193f1663cbd3efb5a67f0ecb0e0efbac48c5c3e
