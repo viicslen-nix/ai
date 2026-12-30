@@ -1,6 +1,6 @@
 ---
 name: ui-copy
-description: House style for UI copy, the text an app's end users read: button, menu and tab labels, headings, statuses, empty states, tooltips, toasts, error and validation messages, notifications, emails to users, pricing and billing pages. Use when writing, editing or reviewing that text. Applies the project's `.ai/ui-copy.md` overrides.
+description: House style for UI copy, the text an app's end users read: button, menu and tab labels, headings, statuses, empty states, tooltips, toasts, error and validation messages, notifications, emails to users, pricing and billing pages. Use when writing, editing or reviewing that text. Applies the project's `ui-copy.md` overrides.
 ---
 
 # UI Copy
@@ -9,9 +9,11 @@ The defaults below apply to every project. A project changes them in one file.
 
 ## 1. Load the project overrides
 
-Read `.ai/ui-copy.md` at the repository root when it exists. Its rules win over this skill, rule by rule; anything it leaves out falls back to the defaults below. It can also add a vocabulary (canonical status labels, action names, product terms), and that vocabulary wins over any wording you would pick yourself.
+The project's overrides live in `ui-copy.md`, in the repository's agent directory: the first of `.ai/`, `.agents/`, then a harness directory (`.claude/`, `.opencode/`, `.cursor/`, `.codex/`, …) at the repository root that has files tracked in git, or a new `.ai/` when there is none. A `ui-copy.md` that already exists in any of them is the one to use.
 
-When the user settles a copy decision for one project that differs from these defaults, record it in that project's `.ai/ui-copy.md` (create the file if needed) so the next session inherits it:
+Read it when it exists. Its rules win over this skill, rule by rule; anything it leaves out falls back to the defaults below. It can also add a vocabulary (canonical status labels, action names, product terms), and that vocabulary wins over any wording you would pick yourself.
+
+When the user settles a copy decision for one project that differs from these defaults, record it in that file (create it if needed) so the next session inherits it:
 
 ```markdown
 # UI copy overrides
