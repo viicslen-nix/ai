@@ -1,8 +1,21 @@
 ---
-description: Write and open a pull request. Use whenever you create a PR, asked or as a step of other work, through any tool (gh, a host PR tool), and when you rewrite an existing PR's title or body.
+description: Write and open a pull request. Use whenever you create a PR, asked or as a step of other work, through any tool (gh, a host PR tool), and when you rewrite an existing PR's title or body. Applies the project's `file-pr.md` overrides.
 ---
 
 # File PR Skill
+
+## Project Overrides
+The project's overrides live in `file-pr.md`, in the repository's agent directory: the first of `.ai/`, `.agents/`, then a harness directory (`.claude/`, `.opencode/`, `.cursor/`, `.codex/`, …) at the repository root that has files tracked in git, or a new `.ai/` when there is none. A `file-pr.md` that already exists in any of them is the one to use.
+
+Read it when it exists. Its rules win over this skill, rule by rule; anything it leaves out falls back to the defaults below. When the user settles a PR rule for one project that differs from these defaults, record it there (create the file if needed):
+
+```markdown
+# File PR overrides
+
+## Decisions
+- CodeRabbit: request reviews.
+- Merge Danger: only for one-way doors.
+```
 
 ## Pre-Filing Checks
 - Read the repo instructions and inspect `git status` first.
@@ -18,7 +31,9 @@ description: Write and open a pull request. Use whenever you create a PR, asked 
 - If the user also requests to monitor or watch the pull request, continue directly with the **babysit-pr** skill.
 
 ## Requesting a CodeRabbit Review
-CodeRabbit no longer reviews automatically; each review spends a limited quota. After the PR exists, decide whether to request one with `gh pr comment <number> --body '@coderabbitai review'`.
+CodeRabbit reviews most PRs on its own, so by default request nothing and leave it out of your reply. The rest of this section applies only when the project overrides turn requests on.
+
+Each review spends a limited quota. After the PR exists, decide whether to request one with `gh pr comment <number> --body '@coderabbitai review'`.
 
 Request it only when **both** hold:
 - **Complete unit of work** — the change does what it set out to do; no known follow-up commits, stubs, or TODOs the author still plans to push before review.
