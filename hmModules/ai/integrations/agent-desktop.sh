@@ -21,6 +21,8 @@ agent-desktop: headless Wayland desktops for agents, invisible to your session.
   hover <name> <x> <y> [path]   screenshot with the pointer held over x,y
   drag <name> <x1> <y1> <x2> <y2>
   scroll <name> <x> <y> <up|down> [steps]
+  input <name> <step>...       run vncdo steps as one gesture: move X Y, mousedown B, mouseup B,
+                               keydown K, keyup K, key K, type TEXT, pause SECONDS
   size <name> <WxH>            change the output resolution
   view [name] [--interact]     watch it in a VNC viewer (view-only unless --interact);
                                without a name, opens every running desktop
@@ -73,13 +75,27 @@ focus_on_window_activation focus
 exec dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
 exec $self _ready $name $port
 exec wayvnc -r -R -C $state/vnc.conf -S $state/wayvncctl -o HEADLESS-1
+exec $self _hold $port
 EOF
   exec dbus-run-session -- sway -c "$state/sway.conf"
 }
 
+# wtype and vncdo each bring a virtual device and take it away again. If it was the seat's last
+# one, the focused window loses the keyboard, so an idle connection keeps one of each.
+hold() {
+  while :; do
+    vncdo -s "127.0.0.1::$1" pause 1000000000 >/dev/null 2>&1 || true
+    sleep 0.1
+  done
+}
+
 # Runs inside sway, which hands its children the desktop's socket, display and bus.
 ready() {
-  local env=$root/$1/env
+  local env=$root/$1/env i
+  for ((i = 0; i < 50; i++)); do
+    swaymsg -t get_seats | jq -e '.[0].capabilities == 3' >/dev/null && break
+    sleep 0.1
+  done
   {
     for v in WAYLAND_DISPLAY DISPLAY SWAYSOCK DBUS_SESSION_BUS_ADDRESS; do
       printf '%s=%q\n' "$v" "${!v-}"
@@ -232,13 +248,19 @@ button() {
 
 # Headless sway has no pointer device and `seat - cursor` never reaches clients;
 # wayvnc adds a virtual pointer per VNC connection, so pointer input goes through it.
-# The pause lets the client bind that new pointer before the first button event.
+input() {
+  local name=$1
+  shift
+  load "$name"
+  timeout 120 vncdo -s "127.0.0.1::$(port_of "$name")" "$@" || die "input failed on '$name' (exit $?; 124 is the 120 s limit)"
+}
+
+# The pause gives hover effects time to react before the first button event.
 pointer() {
   local name=$1 x=$2 y=$3
   shift 3
   number "$x" && number "$y"
-  load "$name"
-  timeout 30 vncdo -s "127.0.0.1::$(port_of "$name")" move "$x" "$y" pause 0.2 "$@" 2>/dev/null
+  input "$name" move "$x" "$y" pause 0.2 "$@"
 }
 
 hover() {
@@ -273,11 +295,13 @@ dispatch() {
   key) key "$@" ;;
   click)
     (($# >= 3)) || die "usage: agent-desktop click <name> <x> <y> [left|right|middle]"
-    pointer "$1" "$2" "$3" click "$(button "${4:-left}")"
+    local b
+    b=$(button "${4:-left}")
+    pointer "$1" "$2" "$3" mousedown "$b" pause 0.05 mouseup "$b"
     ;;
   dclick)
     (($# == 3)) || die "usage: agent-desktop dclick <name> <x> <y>"
-    pointer "$1" "$2" "$3" click 1 click 1
+    pointer "$1" "$2" "$3" mousedown 1 pause 0.05 mouseup 1 pause 0.05 mousedown 1 pause 0.05 mouseup 1
     ;;
   hover)
     (($# >= 3)) || die "usage: agent-desktop hover <name> <x> <y> [path]"
@@ -297,6 +321,10 @@ dispatch() {
     for ((i = 0; i < ${5:-3}; i++)); do clicks+=(click "$b"); done
     pointer "$1" "$2" "$3" "${clicks[@]}"
     ;;
+  input)
+    (($# >= 2)) || die "usage: agent-desktop input <name> <step>..."
+    input "$@"
+    ;;
   size)
     (($# == 2)) && [[ $2 =~ ^[0-9]+x[0-9]+$ ]] || die "usage: agent-desktop size <name> <WxH>"
     load "$1"
@@ -305,6 +333,7 @@ dispatch() {
   view) view "$@" ;;
   _session) session "$1" ;;
   _ready) ready "$1" "$2" ;;
+  _hold) hold "$1" ;;
   help | -h | --help) usage ;;
   *)
     usage >&2

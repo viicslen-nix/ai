@@ -151,11 +151,24 @@ sway (`WLR_BACKENDS=headless`): its windows, focus and input never touch niri.
   pointer device, so the seat never advertises a pointer and
   `swaymsg seat - cursor …` moves a cursor no client sees (verified: clicks
   did nothing). wayvnc adds a virtual pointer for each VNC connection, so
-  pointer commands drive `vncdo` against it. That pointer disappears on
-  disconnect, which is why `hover` takes its screenshot while the connection
-  is held open. `vncdo capture` hangs against wayvnc, so screenshots stay on
-  grim. wtype loses a lone key sent right after it uploads its keymap; `-s 100`
-  fixes that.
+  pointer commands drive `vncdo` against it. `vncdo capture` hangs against
+  wayvnc, so screenshots stay on grim. wtype loses a lone key sent right after
+  it uploads its keymap; `-s 100` fixes that.
+- **One idle VNC connection stays open (`_hold`).** wtype and vncdo each remove
+  their virtual device when they exit. When that was the seat's last keyboard,
+  sway dropped the capability and the focused window got `wl_keyboard.leave`,
+  so every `key` or `click` ended in a blur: popovers and text fields closed
+  between commands, and agents "fixed" apps that were fine. A second connection
+  keeps one keyboard and one pointer on the seat (verified with `wev` and a
+  Chromium page: no leave across separate commands). It runs inside sway, so it
+  ends with the unit's cgroup. It costs about 45 MB and no CPU. `_ready` waits
+  up to about 5 s for both devices, then lets `up` return without them.
+- **`input` exists because agents bypassed the CLI.** Gestures it could not
+  express made them dig `vncdo` and a port out of the script, and one session
+  drove another session's desktop that way. wayvnc still releases a held button
+  when its connection closes, so a gesture has to fit in one command. The skill
+  sends drags there too: vncdo's own `drag` step, which the `drag` command uses,
+  moves 1 px per 0.2 s.
 - **Watching.** wayvnc listens on loopback from port 5960 up (macos-vm uses
   5900 + display). `-R` stops a viewer window resize from changing the agent's
   resolution. The viewer is view-only unless `--interact` is passed.

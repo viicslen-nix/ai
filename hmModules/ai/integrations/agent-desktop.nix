@@ -31,26 +31,40 @@ with lib; let
     ## Workflow
 
     ```bash
-    agent-desktop up mytest                       # pick a name per task
-    agent-desktop run mytest -- ./result/bin/app  # detached; prints its log path
-    agent-desktop windows mytest                  # wait until the window is listed
-    agent-desktop shot mytest                     # prints the PNG path; read it as an image
-    agent-desktop click mytest 640 400
-    agent-desktop type mytest 'hello'
-    agent-desktop key mytest Return ctrl+s
-    agent-desktop down mytest                     # always, when done
+    agent-desktop up my-worktree                       # see the naming rule below
+    agent-desktop run my-worktree -- ./result/bin/app  # detached; prints its log path
+    agent-desktop windows my-worktree                  # wait until the window is listed
+    agent-desktop shot my-worktree                     # prints the PNG path; read it as an image
+    agent-desktop click my-worktree 640 400
+    agent-desktop type my-worktree 'hello'
+    agent-desktop key my-worktree Return ctrl+s
+    agent-desktop down my-worktree                     # always, when done
     ```
 
+    - Name the desktop and its temp directory after your worktree folder plus a
+      short random suffix, for example `my-worktree-7f3a`, in letters, digits,
+      `-` and `_` only. Other sessions run at the same time, and a shared name
+      means clicking in their window or deleting their files.
     - Coordinates are screenshot pixels, top-left origin. A single window fills
       the output, so its title bar takes the top few pixels.
-    - Also `dclick`, `drag <x1> <y1> <x2> <y2>`, `scroll <x> <y> up|down [steps]`,
-      and `size <name> 1280x800` to test another resolution.
-    - The pointer exists only during a pointer command, so hover effects are gone
-      by the time `shot` runs. Use `hover <name> <x> <y>`, which screenshots
-      while the pointer is held there.
+    - Also `dclick`, `scroll <x> <y> up|down [steps]`, and `size <name> 1280x800`
+      to test another resolution.
+    - A gesture with several steps, every drag included, is one `input` command.
+      It takes `vncdo` steps and finds this desktop's port; never call `vncdo`
+      yourself:
+
+      ```bash
+      agent-desktop input my-worktree move 200 300 mousedown 1 pause 0.2 move 300 300 move 400 300 pause 0.2 mouseup 1
+      ```
+
+      A button or key still down when the command ends is released. To see the
+      middle of a gesture, add a `pause 3` there, run it in the background and
+      take a `shot` meanwhile.
+    - The pointer stays where the last command left it, so what it hovers shows in
+      later screenshots. `hover <name> <x> <y>` moves it and screenshots in one go.
     - `exec <name> -- <cmd>` runs a command against the desktop in the
       foreground, with `swaymsg`, `grim` and `wtype` on `PATH`: for example
-      `exec mytest -- swaymsg '[app_id="foo"] floating enable'`.
+      `exec my-worktree -- swaymsg '[app_id="foo"] floating enable'`.
     - `run` goes through your shell's environment, so dev-shell tools and the
       working directory carry over. Apps get the desktop's own Wayland socket,
       X display and D-Bus session bus.
@@ -78,7 +92,7 @@ with lib; let
 
       ```bash
       G=$(ldd ./bin/app | grep -om1 '/nix/store/[^/]*gtk4-[^/]*')
-      agent-desktop run mytest -- env XDG_DATA_DIRS="$(echo "$G"/share/gsettings-schemas/*):/run/current-system/sw/share" ./bin/app
+      agent-desktop run my-worktree -- env XDG_DATA_DIRS="$(echo "$G"/share/gsettings-schemas/*):/run/current-system/sw/share" ./bin/app
       ```
 
     - App output goes to the log path `run` printed. Read it when a window never
