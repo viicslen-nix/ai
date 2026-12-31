@@ -141,6 +141,13 @@ is hyphenated. Superset's skills are `setup`, `page`, `browser`, `plugins`, and
 rewriting `` `setup` `` or `"setup"` everywhere corrupted prose and, in
 Superset's own `setup` skill, a `"setup": [...]` JSON example.
 
+A namespace in `manualNamespaces` gets `disable-model-invocation: true` in
+every member, so Claude Code keeps the descriptions out of the session while
+`/stitch:loop` still works. Stitch is there because its 11 descriptions loaded
+everywhere and no agent used one in December 2026; its tools come from the
+gateway on demand. The rewrite adds the line because vendored `SKILL.md` files
+are overwritten by the next update.
+
 The plugins load through `CLAUDE_CODE_PLUGIN_DIRS` in the generated
 `settings.json` `env` (Claude Code 2.1.280+, loaded as `<ns>@inline`), never by
 linking them under `skills/`. opencode v2 scans `~/.claude/skills` with

@@ -5,7 +5,7 @@
   lib,
   pkgs,
 }: let
-  inherit (lib) attrNames concatMap concatStringsSep elemAt filter findFirst head imap0 isPath isString length mapAttrs mapAttrs' nameValuePair pathIsDirectory range replaceStrings splitString;
+  inherit (lib) attrNames concatMap concatStringsSep elem elemAt filter findFirst head imap0 isPath isString length mapAttrs mapAttrs' nameValuePair pathIsDirectory range removePrefix replaceStrings splitString;
 
   refForms = name: ["`${name}`" ''"${name}"'' "`/${name}" " /${name}" "\n/${name}"];
 
@@ -27,12 +27,15 @@
         else line)
       lines);
 
+  setManual = body: "---\ndisable-model-invocation: true\n" + removePrefix "---\n" body;
+
   # refs: old -> new reference text. dirs: old -> new directory, for ../old/ links.
-  # names: skill key -> frontmatter name to set.
+  # names: skill key -> frontmatter name to set. manual: keys only the user invokes.
   rewrite = {
     refs ? {},
     dirs ? {},
     names ? {},
+    manual ? [],
   }: skills: let
     olds = attrNames refs;
     oldDirs = attrNames dirs;
@@ -40,11 +43,15 @@
       replaceStrings
       (concatMap refForms olds ++ map (d: "../${d}/") oldDirs)
       (concatMap (old: refForms refs.${old}) olds ++ map (d: "../${dirs.${d}}/") oldDirs);
+    named = key: text:
+      if names ? ${key}
+      then setName names.${key} text
+      else text;
     body = key: text:
       replace (
-        if names ? ${key}
-        then setName names.${key} text
-        else text
+        if elem key manual
+        then setManual (named key text)
+        else named key text
       );
 
     one = key: content:
@@ -73,7 +80,7 @@
       then body key content
       else content;
   in
-    if refs == {} && dirs == {} && names == {}
+    if refs == {} && dirs == {} && names == {} && manual == []
     then skills
     else mapAttrs one skills;
 
