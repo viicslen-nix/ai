@@ -167,6 +167,8 @@ in {
         };
         # Only collections that drive a tool get a namespace.
         skillNamespaces.stitch = fromRepo "google-labs-code/stitch-skills";
+        # Rarely used, and the gateway serves the Stitch tools on demand.
+        manualNamespaces = ["stitch"];
         commands = mkMarkdownAttrSet ../content/commands;
         agents = mkMarkdownAttrSet ../content/agents;
 

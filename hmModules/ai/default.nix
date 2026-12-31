@@ -239,6 +239,7 @@ with lib; let
         ms);
         dirs = listToAttrs (map (m: nameValuePair m.orig (dirOf m)) (filter (m: m.orig != dirOf m) ms));
         names = mapAttrs (_: nameOf) members;
+        manual = attrNames (filterAttrs (_: m: elem m.ns cfg.manualNamespaces) members);
       }
       (plainSkills // mapAttrs (_: m: m.content) members));
 
@@ -403,6 +404,16 @@ in {
         gets each namespace as a plugin, so `stitch-loop` is `/stitch:loop`;
         every other target gets flat `stitch-loop`, `stitch-code-to-design`.
         `ns:x`, hyphenated old names and `../old/` links are rewritten to match.
+      '';
+    };
+
+    manualNamespaces = mkOption {
+      type = types.listOf types.str;
+      default = [];
+      example = ["stitch"];
+      description = mdDoc ''
+        Namespaces whose skills get `disable-model-invocation: true`: the user
+        still runs them by name, but their descriptions stay out of every session.
       '';
     };
 

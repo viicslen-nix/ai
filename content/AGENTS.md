@@ -70,9 +70,9 @@ Before starting multi-step work, state in one line what will run in parallel.
 
 ## Tools
 
-- When you need to search docs, use `context7` tools.
-- If you are unsure how to do something, use `gh_grep` to search code examples from GitHub.
-- When you need to ask questions to the user, use the `question` tool.
+- Most services are reached only through the gateway: library docs (context7), GitHub code search (gh_grep), gitura, Grafana, prod-db, Stitch, Cloudflare, Laravel Cloud. Find the tool with `gateway_search`, then call `gateway_execute` with `"tool": "server:tool"`. Search it before saying a service is unavailable.
+- Ask the user questions with the harness's question tool (`AskUserQuestion` in Claude Code, `question` in opencode).
+- Report to another T3 Code thread with `t3_thread_send` and `mode: "queue"`. The default mode is refused while that thread has a question open.
 - Before posting anything to GitHub on the user's behalf (PR or issue comment, review, review-thread reply, issue body), load the `leaving-pr-comments` skill and follow it. PR titles and bodies follow `file-pr` instead.
 - In T3 Code, prefer its MCP tools over hand-rolled equivalents.
 - Standing request for browser work, part of every task in T3 Code: verify each change with a visible UI effect in the browser with T3's `preview_*` tools against the running dev server, and capture before/after screenshots for its PR. Repo test tooling (e.g. Pest `visit()`) runs alongside this check. Call `preview_open` once, then reuse that tab with `preview_navigate` / `preview_snapshot`; a cold dev server's first load is slow, so wait it out. Screenshot at checkpoints, not after every edit.
