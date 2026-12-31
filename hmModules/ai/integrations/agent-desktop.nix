@@ -31,7 +31,7 @@ with lib; let
     ## Workflow
 
     ```bash
-    agent-desktop up my-worktree                       # your worktree folder's name
+    agent-desktop up my-worktree                       # see the naming rule below
     agent-desktop run my-worktree -- ./result/bin/app  # detached; prints its log path
     agent-desktop windows my-worktree                  # wait until the window is listed
     agent-desktop shot my-worktree                     # prints the PNG path; read it as an image
@@ -41,8 +41,9 @@ with lib; let
     agent-desktop down my-worktree                     # always, when done
     ```
 
-    - Name the desktop and its temp directory (`/tmp/my-worktree`) after your
-      worktree folder: other sessions run at the same time, and a shared name
+    - Name the desktop and its temp directory after your worktree folder plus a
+      short random suffix, for example `my-worktree-7f3a`, in letters, digits,
+      `-` and `_` only. Other sessions run at the same time, and a shared name
       means clicking in their window or deleting their files.
     - Coordinates are screenshot pixels, top-left origin. A single window fills
       the output, so its title bar takes the top few pixels.

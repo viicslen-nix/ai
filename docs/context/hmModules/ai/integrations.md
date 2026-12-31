@@ -162,7 +162,7 @@ sway (`WLR_BACKENDS=headless`): its windows, focus and input never touch niri.
   keeps one keyboard and one pointer on the seat (verified with `wev` and a
   Chromium page: no leave across separate commands). It runs inside sway, so it
   ends with the unit's cgroup. It costs about 45 MB and no CPU. `_ready` waits
-  for both devices, so `up` returns with the seat complete.
+  up to about 5 s for both devices, then lets `up` return without them.
 - **`input` exists because agents bypassed the CLI.** Gestures it could not
   express made them dig `vncdo` and a port out of the script, and one session
   drove another session's desktop that way. wayvnc still releases a held button
